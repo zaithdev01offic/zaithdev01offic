@@ -587,7 +587,7 @@ wss.on('connection', (ws, req) => {
     let m; try { m = JSON.parse(raw.toString()); } catch { return; }
     if (!m || typeof m !== 'object') return;
 
-    if (typeof m.action === 'string' && (m.action.startsWith('acc_') || m.action.startsWith('lb_'))) {
+    if (typeof m.action === 'string' && (m.action.startsWith('acc_') || m.action.startsWith('lb_') || m.action === 'code_redeem')) {
       handleAccount(ws, c, m, ip).catch(e => { console.error('acc hata:', e.message); reply(ws, m.rid | 0, { ok: false, msg: 'Sunucu hatası.' }); });
       return;
     }
@@ -620,6 +620,8 @@ wss.on('connection', (ws, req) => {
       } else {
         send(ws, { type: 'error', message: 'Odaya katıldın. Sunucu sahibinin maçı başlatmasını bekle…' });
       }
+      broadcastAll(r, { type: 'relay', data: { type: 'chat', id: crypto.randomBytes(6).toString('hex'),
+        name: 'SİSTEM', text: str(c.user || c.name, 18, 'Oyuncu') + ' odaya katıldı', sys: true, at: Date.now() } });
       listAll(); return;
     }
 
