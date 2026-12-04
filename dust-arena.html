@@ -2941,7 +2941,7 @@ addEventListener('load',function(){
  const $$=id=>document.getElementById(id);
  const _lps=localPlayerState;localPlayerState=function(){const o=_lps();o.nc=NC|0;return o};
  const _ur=upsertRemote;upsertRemote=function(p){const r=_ur.apply(this,arguments);try{if(p&&p.id){const b=B.find(x=>x.remote&&x.pid===p.id);if(b){if(b._sx==null){b._sx=b.x;b._sy=b.y;b._sa=b.fa}b.tx=b.x;b.ty=b.y;b.ta=b.fa;b.x=b._sx;b.y=b._sy;b.fa=b._sa;b.character=Number.isFinite(p.character)?Math.max(0,Math.min(31,p.character|0)):0;const n=p.nc|0;b.nc=(n>0&&n<NAMECOLS.length)?n:0}}}catch(e){}return r};
- const _r3=render;render=function(){const r=_r3.apply(this,arguments);try{if(LAN.enabled||NTAG.on){drawNameTags();NTAG.on=LAN.enabled}}catch(e){}return r};
+ const _r3=render;render=function(){const r=_r3.apply(this,arguments);try{if(LAN.enabled||NTAG.on){const _nt=performance.now();if(!NTAG._t||_nt-NTAG._t>100){NTAG._t=_nt;drawNameTags()}NTAG.on=LAN.enabled}}catch(e){}return r};
  const _cpf=charPngFor;charPngFor=function(team,idx){return idx>=(window.NEWC0||16)?charSnapURL(team,idx):_cpf(team,idx)};
  // hesap butonu
  const bx=document.createElement('div');bx.id='acctBox';document.body.appendChild(bx);
@@ -3769,7 +3769,7 @@ function drawMenuSoldier(ctx, s, time){
   ctx.restore();
 }
 let _menuFrameLast=0;function animateMenuWar(){
-  const _now=performance.now();if(_now-_menuFrameLast<16.5){requestAnimationFrame(animateMenuWar);return}_menuFrameLast=_now;
+  const _now=performance.now();if(_now-_menuFrameLast<((typeof IS_MOBILE!=='undefined'&&IS_MOBILE)?33:16.5)){requestAnimationFrame(animateMenuWar);return}_menuFrameLast=_now;
   const _mn=document.getElementById('menu'); if(document.hidden||(typeof PLAYING!=='undefined'&&PLAYING&&_mn&&!_mn.classList.contains('on'))){setTimeout(()=>requestAnimationFrame(animateMenuWar),450);return}
   const cv=document.getElementById('menuCanvas'); if(!cv) return;
   const ctx=cv.getContext('2d'); const W=cv.width, H=cv.height;
@@ -5393,7 +5393,7 @@ var m=document.getElementById('menu'); if(m){m.addEventListener('scroll',functio
  .da-winter-card{margin:auto!important;max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
  #daWinterClose{position:sticky!important;bottom:0!important;z-index:2!important;margin-top:10px!important;box-shadow:0 -8px 16px rgba(8,17,20,.55)!important}
  
- .da-winter-card{position:relative;isolation:isolate;width:min(560px,96vw);max-height:calc(100dvh - 20px);overflow:auto;padding:clamp(16px,3vw,26px);border:1px solid #78c9d4;border-radius:18px;background:linear-gradient(155deg,#152d33f5,#0c171df7);box-shadow:0 20px 70px #000c;color:#edfaff;text-align:center}
+ .da-winter-card{position:relative;isolation:isolate;width:min(560px,96vw);max-height:calc(100dvh - 20px);overflow:auto;padding:clamp(16px,3vw,26px);border:1px solid #78c9d4;border-radius:18px;background:linear-gradient(155deg,#152d33e0,#0c171df0),url('winter-background.png') center/cover #0c171d;box-shadow:0 20px 70px #000c;color:#edfaff;text-align:center}
  .da-winter-snow{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.32;background-image:radial-gradient(circle,#fff 1px,transparent 1.8px),radial-gradient(circle,#b8eaf2 1.2px,transparent 2px);background-size:38px 44px,73px 82px;background-position:0 0,18px 24px}
  .da-winter-eyebrow{font-size:10px;letter-spacing:2px;color:#8bd6e0;font-weight:900}
  .da-winter-card h2{margin:8px 0;color:#f4fbff;font-size:clamp(22px,5vw,31px);text-shadow:0 3px 14px #5ebdcc66}
@@ -6430,6 +6430,7 @@ document.addEventListener('click',function(e){
  }
  function drawMenu3D(now){
   menu3DRAF=requestAnimationFrame(drawMenu3D);
+  if(menu3D._mt&&now-menu3D._mt<33)return;menu3D._mt=now;
   if(!menu.classList.contains('on')||!menu3D||!menu3D.count)return;
   const gl=menu3D.gl,dpr=Math.min(1.5,window.devicePixelRatio||1),w=Math.max(1,Math.round(hero.clientWidth*dpr)),h=Math.max(1,Math.round(hero.clientHeight*dpr));
   if(hero.width!==w||hero.height!==h){hero.width=w;hero.height=h}
