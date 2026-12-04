@@ -102,9 +102,20 @@ const CASE_REWARD_INFO = {
   DA_CASE_GALIL_JADE:     { name: 'GALIL • YEŞİM', value: 1350 },
   DA_CASE_FAMAS_NIGHT:    { name: 'FAMAS • GECE', value: 600 },
   DA_CASE_AUG_SOLAR:      { name: 'AUG • SOLAR', value: 1200 },
-  DA_CASE_SG552_VIOLET:   { name: 'SG-552 • AMETİST', value: 1800 }
+  DA_CASE_SG552_VIOLET:   { name: 'SG-552 • AMETİST', value: 1800 },
+  DA27_0_KAR_FROSTFANG:   { name: 'KARAMBİT • FROSTFANG', value: 2000 },
+  DA400_KAR_27:           { name: 'KARAMBİT • SAF ALTIN', value: 2000 },
+  DA400_KAR_28:           { name: 'KARAMBİT • ALTIN EJDERHA', value: 2000 }
 };
 
+// Nadir düşüş: yalnızca en pahalı kutuda (USTA KUTUSU) ~%2 ihtimalle efsane karambit.
+const RARE_DROP_CRATE = 'relic';
+const RARE_DROP_CHANCE = 0.02;
+const RARE_DROPS = [
+  { id: 'DA27_0_KAR_FROSTFANG', w: 50 },
+  { id: 'DA400_KAR_27', w: 30 },
+  { id: 'DA400_KAR_28', w: 20 }
+];
 // Sunucu açılışında ödül havuzlarının kasa fiyat sınırını aşmadığını doğrula.
 for (const [crateId, crate] of Object.entries(CASE_CONFIG)) {
   for (const rewardId of crate.rewards) {
@@ -112,6 +123,12 @@ for (const [crateId, crate] of Object.entries(CASE_CONFIG)) {
     if (!reward || reward.value > crate.price) {
       throw new Error(`Kasa ödül değeri kasa fiyatını aşıyor: ${crateId}/${rewardId}`);
     }
+  }
+}
+for (const d of RARE_DROPS) {
+  const info = CASE_REWARD_INFO[d.id];
+  if (!info || info.value > CASE_CONFIG[RARE_DROP_CRATE].price) {
+    throw new Error(`Nadir kasa ödülü geçersiz: ${d.id}`);
   }
 }
 
@@ -271,8 +288,8 @@ async function handleAccount(ws, c, m, ip) {
     const crateId = String(m.crate || '');
     const crate = CASE_CONFIG[crateId];
     if (!crate) return reply(ws, rid, { ok: false, msg: 'Geçersiz kasa.' });
-    if (tradeByEmail.has(e) || (tradeLock.get(e) || 0) > Date.now())
-      return reply(ws, rid, { ok: false, msg: 'Takas/kayıt işlemi sürüyor. Biraz sonra tekrar dene.' });
+    if (tradeByEmail.has(e))
+      return reply(ws, rid, { ok: false, msg: 'Takas sürüyor. Bitince kutu açabilirsin.' });
 
     const account = DB.accounts[e];
     let data = {}; try { data = JSON.parse(account.d || '{}') || {}; } catch { data = {}; }
@@ -285,7 +302,16 @@ async function handleAccount(ws, c, m, ip) {
     const available = crate.rewards.filter(id => CASE_REWARD_INFO[id] && CASE_REWARD_INFO[id].value <= crate.price && !owned.includes(id) && !claims.includes(id));
     if (!available.length) return reply(ws, rid, { ok: false, msg: 'Bu kasadaki tüm ödüllere zaten sahipsin. Tekrar açarak COIN harcayamazsın.' });
 
-    const rewardId = available[crypto.randomInt(available.length)];
+    let rewardId = null;
+    if (crateId === RARE_DROP_CRATE && Math.random() < RARE_DROP_CHANCE) {
+      const rareAvail = RARE_DROPS.filter(d => { const info = CASE_REWARD_INFO[d.id]; return info && info.value <= crate.price && !owned.includes(d.id) && !claims.includes(d.id); });
+      if (rareAvail.length) {
+        const tot = rareAvail.reduce((a, d) => a + d.w, 0); let t = Math.random() * tot;
+        rewardId = rareAvail[rareAvail.length - 1].id;
+        for (const d of rareAvail) { t -= d.w; if (t < 0) { rewardId = d.id; break; } }
+      }
+    }
+    if (!rewardId) rewardId = available[crypto.randomInt(available.length)];
     const reward = CASE_REWARD_INFO[rewardId];
     settings.COINS = balance - crate.price;
     settings.OWNED_SKINS = [...new Set([...owned, rewardId])];

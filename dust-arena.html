@@ -539,6 +539,22 @@ const MAPS=[{"n":"DE_KUMTEPE","r":[[5,5,12,12],[27,5,12,12],[5,27,12,12],[27,27,
   return {n:d[0],title:d[1],r,c,d:[],S,t:tS,ct:ctS,wl:pal[0],fl:pal[1],sky:pal[2],pr,th:d[2]};
  };
  MAPS.splice(0,MAPS.length,...defs.map((d,i)=>mk(i,d)));
+ /* V88: PAVYON ozel ic mekan duzeni - pavyon binasi, oda oda: dans pisti (acik),
+    sahne, bar/lounge lar, VIP odalari, mutfak, depo, backstage; on kisma giris holu. */
+ (function(){
+  const pi=MAPS.findIndex(m=>m&&m.n==='DE_PAVYON');if(pi<0)return;
+  const R=[[23,47,10,6],[14,49,9,3],[33,49,9,3],[5,38,11,14],[40,38,11,14],[18,30,20,14],[26,44,5,3],[15,36,4,5],[37,36,4,5],[21,25,14,5],[21,20,14,4],[26,23,4,2],[36,14,10,10],[34,20,2,3],[8,10,10,9],[5,21,10,9],[10,19,4,2],[41,25,10,9],[42,23,3,2],[43,34,4,4],[10,6,36,3],[12,8,4,3],[38,9,4,5],[41,6,9,7],[6,44,9,8],[8,29,8,9]];
+  const opn=(x,y)=>R.some(q=>x>=q[0]&&x<q[0]+q[2]&&y>=q[1]&&y<q[1]+q[3]);
+  const COV=[[7,40],[8,40],[9,40],[10,40],[11,40],[12,40],[13,40],[42,40],[43,40],[44,40],[45,40],[46,40],[47,40],[48,40],[20,33],[24,33],[30,33],[34,33],[20,39],[34,39],[27,36],[23,29],[27,29],[31,29],[8,25],[12,25],[44,29],[48,29],[38,16],[42,16],[40,20],[10,12],[14,16],[23,21],[29,21],[32,22],[25,49],[30,49],[14,7],[20,7],[30,7],[40,7]].filter(q=>opn(q[0],q[1]));
+  const PR=[['l',23.5,32.5],['l',32.5,32.5],['l',27.5,37.5],['l',23.5,40.5],['l',32.5,40.5],['c',10.5,44.5],['c',45.5,44.5],['b',12.5,15.5],['b',40.5,18.5],['b',43.5,20.5],['c',10.5,25.5],['c',45.5,30.5],['l',27.5,27.5],['b',24.5,21.5]];
+  const tS=[[7.5,44.5],[10.5,44.5],[13.5,44.5],[7.5,46.5],[10.5,46.5],[13.5,46.5],[7.5,48.5],[10.5,48.5],[13.5,48.5]];
+  const ctS=[[42.5,7.5],[45.5,7.5],[48.5,7.5],[42.5,9.5],[45.5,9.5],[48.5,9.5],[42.5,11.5],[45.5,11.5],[48.5,11.5]];
+  if(!(opn(42,19)&&opn(13,36))||!tS.every(q=>opn(Math.floor(q[0]),Math.floor(q[1])))||!ctS.every(q=>opn(Math.floor(q[0]),Math.floor(q[1]))))return;
+  const m=MAPS[pi];
+  m.r=R;m.c=[];for(const q of COV){m.c.push(q[0],q[1])}m.d=[];
+  m.S=[[42.5,19.5,'A'],[13.5,36.5,'B']];m.t=tS;m.ct=ctS;m.pr=PR;
+  m.wl=[.30,.24,.34];m.fl=[.16,.13,.20];m.sky=[.08,.05,.14];
+ })();
 })();
 let SITES=[],spT=[],spC=[],MP=MAPS[0];
 // Harita bazli alcak siperler ve egilerek gecilen alcak tavanli gecitler.
@@ -4853,7 +4869,7 @@ var m=document.getElementById('menu'); if(m){m.addEventListener('scroll',functio
           <strong>🪙 ${c.price} COIN</strong>
           <button class="k a" data-crate="${c.id}">KASA AÇ</button>
         </article>`).join('')}</div>
-        <p class="da-market-note">Kasalar yalnızca henüz sahip olmadığın skinleri verir. Kasa içeriği rastgeledir; daha pahalı kasalarda nadir ve efsane skin ihtimali artar.</p>
+        <p class="da-market-note">Kasalar yalnızca henüz sahip olmadığın skinleri verir. Kasa içeriği rastgeledir; daha pahalı kasalarda nadir ve efsane skin ihtimali artar. USTA KUTUSU'ndan %2 ihtimalle EFSANE KARAMBİT düşer!</p>
       </section>`;
   }
   function openCrate(id){
@@ -6587,13 +6603,13 @@ document.addEventListener('click',function(e){
 
 
 <script id="da-patch-v1">
-/* V84: 4 saniyelik yuklenme ekrani + online mac sonu kilidi guclendirme */
+/* V88: 5 saniyelik Xmas yuklenme ekrani + online mac sonu kilidi guclendirme */
 (function(){
  const css=document.createElement('style');
- css.textContent='#daLoading{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#12222e 0%,#05090c 70%);font-family:inherit}#daLoading.on{display:flex}#daLoading .daLdTitle{font-size:min(9vw,44px);font-weight:900;color:#ffd700;letter-spacing:3px;text-shadow:0 0 24px rgba(255,215,0,.35)}#daLoading .daLdMap{font-size:min(4vw,17px);color:#9fd8ff;margin-top:8px;font-weight:700}#daLoading .daLdBarW{width:min(70vw,420px);height:10px;border:1px solid #d5ad65;border-radius:6px;margin-top:22px;overflow:hidden;background:#0a1216}#daLoading .daLdBar{height:100%;width:0%;background:linear-gradient(90deg,#ffd700,#ff8c00);transition:width .25s linear}#daLoading .daLdTip{margin-top:14px;font-size:12px;color:#b9c7bd;max-width:80vw;text-align:center}';
+ css.textContent='#daLoading{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(6,16,24,.82),rgba(4,8,12,.93)),url(\'winter-background.png\') center/cover #0a141c;font-family:inherit}#daLoading.on{display:flex}#daLoading .daLdFlakes{position:absolute;inset:0;overflow:hidden;pointer-events:none}#daLoading .daLdFlake{position:absolute;top:-5vh;color:#eaf6ff;text-shadow:0 0 6px rgba(160,220,255,.8);animation:daLdFall linear infinite}#daLoading .daLdSnowTop{font-size:22px;letter-spacing:10px;margin-bottom:6px;text-shadow:0 0 14px rgba(120,220,140,.5)}#daLoading .daLdTitle{font-size:min(9vw,44px);font-weight:900;color:#f2f9ff;letter-spacing:3px;text-shadow:0 0 18px rgba(214,40,57,.8),0 0 36px rgba(60,180,90,.45)}#daLoading .daLdMap{font-size:min(4vw,17px);color:#9fe0c8;margin-top:8px;font-weight:700}#daLoading .daLdBarW{width:min(70vw,420px);height:10px;border:1px solid #7fd0a0;border-radius:6px;margin-top:22px;overflow:hidden;background:#081210}#daLoading .daLdBar{height:100%;width:0%;background:linear-gradient(90deg,#e63946,#2a9d5c);transition:width .25s linear}#daLoading .daLdTip{margin-top:14px;font-size:12px;color:#c9d8cd;max-width:80vw;text-align:center}@keyframes daLdFall{to{transform:translateY(110vh) rotate(40deg)}}';
  document.head.appendChild(css);
  const el=document.createElement('div');el.id='daLoading';
- el.innerHTML='<div class="daLdTitle">DUST ARENA</div><div class="daLdMap" id="daLdMap"></div><div class="daLdBarW"><div class="daLdBar" id="daLdBar"></div></div><div class="daLdTip" id="daLdTip"></div>';
+ el.innerHTML='<div class="daLdFlakes" id="daLdFlakes"></div><div class="daLdSnowTop">\u2744 \ud83c\udf84 \u2744</div><div class="daLdTitle">DUST ARENA</div><div class="daLdMap" id="daLdMap"></div><div class="daLdBarW"><div class="daLdBar" id="daLdBar"></div></div><div class="daLdTip" id="daLdTip"></div>';
  document.body.appendChild(el);
  const TIPS=['Siperleri kullan: \u015farj\u00f6r de\u011fi\u015ftirirken bile g\u00f6vdeni koru.','E\u011filerek (C) al\u00e7ak ge\u00e7itlerden sessiz\u00e7e ge\u00e7.','Bomba kuruluysa geri say\u0131m bitmeden s\u00f6k!','Kafa vuru\u015fu +10 COIN kazand\u0131r\u0131r.','Haritan\u0131n \u00e7epe\u00e7evre yolunu kullanarak arkadan dola\u015f.','M\u00fcttefik botlar\u0131n yan\u0131nda ilerle, tek ba\u015f\u0131na verme.'];
  let _hideTimer=0,_barTimer=0;
@@ -6603,12 +6619,13 @@ document.addEventListener('click',function(e){
    $('daLdMap').textContent='\ud83d\uddfa '+mp;
    $('daLdTip').textContent=TIPS[(Math.random()*TIPS.length)|0];
    el.classList.add('on');
+   const flk=$('daLdFlakes');if(flk&&!flk.childElementCount){for(let k=0;k<16;k++){const sp=document.createElement('span');sp.className='daLdFlake';sp.textContent='\u2744';sp.style.left=(Math.random()*96)+'%';sp.style.fontSize=(8+Math.random()*14)+'px';sp.style.animationDuration=(3.5+Math.random()*4)+'s';sp.style.animationDelay=(-Math.random()*5)+'s';flk.appendChild(sp)}}
    let p=0;const bar=$('daLdBar');if(bar)bar.style.width='0%';
    clearInterval(_barTimer);
    _barTimer=setInterval(()=>{p+=4+Math.random()*6;if(p>96)p=96;const b=$('daLdBar');if(b)b.style.width=p+'%'},100);
    SO=1;
    clearTimeout(_hideTimer);
-   _hideTimer=setTimeout(hideLoading,4000);
+   _hideTimer=setTimeout(hideLoading,5000);
   }catch(e){}
  }
  function hideLoading(){
