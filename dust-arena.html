@@ -424,14 +424,14 @@ button,[role=button],.b,.k{touch-action:manipulation;-webkit-tap-highlight-color
  <div class="online-box">
   <input id="serverUrl" type="hidden" value="">
   <label>OYUNCU ADIN</label><input id="onlineName" maxlength="18" value="Oyuncu">
-  <label>ODA ADI</label><input id="onlineRoomName" maxlength="24" value="Dust Arena Sunucusu">
-  <label>HARİTA</label><select id="onlineMap"></select>
+  <div id="daCreateRow" style="display:none"><label>SUNUCU ADI</label><input id="onlineRoomName" maxlength="24" value="Dust Arena Sunucusu"></div>
   <div class="flow-actions">
-   <button class="k a" id="onlineConnect">SUNUCULARI YENİLE / BAĞLAN</button>
-   <button class="k a" id="onlineCreate">＋ SUNUCU AÇ</button>
    <button class="k" id="onlineBack">GERİ</button>
+   <button class="k" id="onlineConnect">🔄 SUNUCULAR</button>
+   <button class="k a" id="onlineCreate">＋ SUNUCU AÇ</button>
   </div>
-  <button class="k a" id="onlineStart" style="display:none">OYUN AYARLARI ▶ (HARİTA • BOT)</button><button class="k" id="daLobbyMap" style="display:none">🗺 HARİTA SEÇ</button><div id="daLobbyStrip"></div><div id="onlineStatus">Sunucu adresini girip bağlan.</div>
+  <button class="k a" id="onlineCreateGo" style="display:none">OLUŞTUR ▶</button>
+  <div id="onlineStatus">Sunucu adresini girip bağlan.</div>
   <div id="onlineRooms"><div class="flow-sub">Henüz sunucu listesi yüklenmedi.</div></div>
  </div>
 </div>
@@ -2215,7 +2215,10 @@ function netConnect(){
    if(m.type==='joined'){
     NET.active=true;NET.authenticated=true;NET.host=!!m.host;NET.roomId=m.room.id;NET.name=$('onlineName').value.trim().slice(0,18)||'Oyuncu';
     LAN.enabled=true;LAN.isHost=NET.host;LAN.id=m.playerId;LAN.name=NET.name;LAN.room=m.room.name;LAN.connections=[];
-    netStatus((NET.host?'Sunucu açıldı: ':'Sunucuya katıldın: ')+m.room.name+' • Kod: '+m.room.id);$('onlineStart').style.display=NET.host?'block':'none';
+    netStatus((NET.host?'Sunucu açıldı: ':'Sunucuya katıldın: ')+m.room.name+' • Kod: '+m.room.id);
+    try{$('daCreateRow').style.display='none';$('onlineCreateGo').style.display='none'}catch(_){}
+    $('onlinePanel').classList.remove('on');$('menu').classList.add('on');
+    try{window.daLobbyEnter&&window.daLobbyEnter(m.room)}catch(_){}
     netSend({action:'list'});return;
    }
    if(m.type==='error'){netStatus(m.message||'Sunucu hatası');if(m.code==='ACCOUNT_REQUIRED'){try{if(typeof accUI==='function'){accUI();if(typeof accMsg==='function')accMsg(m.message||'Online oynamak için önce hesap açmanız gerekir.',0)}}catch(_){}}return}
@@ -2237,15 +2240,19 @@ function renderOnlineRooms(){
  el.innerHTML=NET.rooms.map(r=>`<div class="online-room"><span><b>${escapeOnline(r.name)}</b><small>${escapeOnline(r.mapName||'Harita seçilmedi')} • ${r.players}/${r.maxPlayers} oyuncu</small></span><button class="k a" data-join="${escapeOnline(r.id)}">KATIL</button></div>`).join('');
 }
 function escapeOnline(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('online').onclick=()=>{if(!daEnsureServerAccount())return;$('menu').classList.remove('on');$('onlinePanel').classList.add('on');$('onlineMap').innerHTML=MAPS.map((m,i)=>`<option value="${i}">${m.n}</option>`).join('');netConnect()};
+$('online').onclick=()=>{if(!daEnsureServerAccount())return;$('menu').classList.remove('on');$('onlinePanel').classList.add('on');netConnect()};
 $('onlineBack').onclick=()=>{netDisconnect();$('onlinePanel').classList.remove('on');$('menu').classList.add('on')};
-$('onlineConnect').onclick=()=>{if(daEnsureServerAccount())netConnect()};$('onlineStart').onclick=()=>{if(!NET.authenticated||!NET.active||!NET.host)return;const map=Number($('onlineMap').value)||0;S.map=map;netSend({action:'start',map});$('onlinePanel').classList.remove('on');openCharacterSelect()};
+$('onlineConnect').onclick=()=>{if(daEnsureServerAccount())netConnect()};
 $('onlineCreate').onclick=()=>{
  if(!daEnsureServerAccount())return;
- if(!NET.authenticated){netStatus('Hesap doğrulaması bekleniyor.');return}
+ if(!NET.ws||NET.ws.readyState!==WebSocket.OPEN){netConnect();netStatus('Sunucuya bağlanılıyor…');return}
+ const row=$('daCreateRow'),go=$('onlineCreateGo');if(row){const on=row.style.display==='none';row.style.display=on?'block':'none';if(go)go.style.display=on?'block':'none'}
+};
+$('onlineCreateGo').onclick=()=>{
+ if(!daEnsureServerAccount())return;
  if(!NET.ws||NET.ws.readyState!==WebSocket.OPEN){netStatus('Önce sunucuya bağlan.');return}
  NET.name=$('onlineName').value.trim().slice(0,18)||'Oyuncu';
- netSend({action:'create',name:NET.name,roomName:$('onlineRoomName').value.trim().slice(0,24)||'Dust Arena',map:Number($('onlineMap').value)||0});
+ netSend({action:'create',name:NET.name,roomName:$('onlineRoomName').value.trim().slice(0,24)||'Dust Arena Sunucusu'});
 };
 $('onlineRooms').onclick=e=>{const b=e.target.closest('[data-join]');if(!b)return;if(!daEnsureServerAccount())return;if(!NET.authenticated){netStatus('Hesap doğrulaması bekleniyor.');return}if(!NET.ws||NET.ws.readyState!==WebSocket.OPEN){netStatus('Önce sunucuya bağlan.');return}NET.name=$('onlineName').value.trim().slice(0,18)||'Oyuncu';netSend({action:'join',roomId:b.dataset.join,name:NET.name})};
 function netRelay(msg){if(NET.active)netSend({action:'relay',data:msg})}
@@ -2269,7 +2276,7 @@ let PENDING_TEAM=null, PENDING_CHAR=0; function openCharacterSelect(){ enforceLa
 function openMapSelect(){ enforceLandscape(); $('menu').classList.remove('on');$('mapSelect').classList.add('on');renderMapCards()}
 function renderMapCards(){$('mapCards').innerHTML=MAPS.map((m,i)=>`<button class="map-card ${i===S.map?'selected':''}" data-map="${i}" style="${(()=>{const W=WORLDS[m.n];if(!W)return '';const c=a=>'rgb('+a.map(v=>Math.min(255,v*255|0)).join(',')+')';return 'background:linear-gradient(180deg,'+c(W.zen)+','+c(W.hor)+' 70%,'+c(W.fl)+')'})()}"><small>ARENA ${String(i+1).padStart(2,'0')}</small><strong>${m.title||m.n}</strong><small>${(WORLDS[m.n]||{}).nm||'TAKTİK'}</small></button>`).join('')}
 $('mapCards').onclick=e=>{const b=e.target.closest('[data-map]');if(!b)return;S.map=+b.dataset.map;renderMapCards()};
-$('mapNext').onclick=()=>{ enforceLandscape(); openBotSelect(); };$('mapBack').onclick=()=>{$('mapSelect').classList.remove('on');$('menu').classList.add('on')};$('botDiffRows').onclick=e=>{const gd=e.target.closest('[data-gamediff]'); if(gd){ S.diff=Math.max(0,Math.min(2,S.diff+ +gd.dataset.gamediff)); if($('dm'))$('dm').textContent='▶ ZORLUK: '+DN[S.diff]; saveSettings(); renderBotRows(); return; } const bd=e.target.closest('[data-diff]'); if(bd){ const d=+bd.dataset.d; BOT_DIFF_ENEMY=Math.max(0,Math.min(3,BOT_DIFF_ENEMY+d)); BOT_DIFF_FRIEND=BOT_DIFF_ENEMY; BOT_DIFF=BOT_DIFF_ENEMY; saveSettings(); renderBotRows(); } };
+$('mapNext').onclick=()=>{ enforceLandscape(); if(typeof NET!=='undefined'&&NET.active&&NET.host){ NET.cfg={b:[0,0],diff:1}; netSend({action:'start',map:S.map,bots:[0,0],diff:1}); $('mapSelect').classList.remove('on'); openCharacterSelect(); return; } openBotSelect(); };$('mapBack').onclick=()=>{$('mapSelect').classList.remove('on');$('menu').classList.add('on')};$('botDiffRows').onclick=e=>{const gd=e.target.closest('[data-gamediff]'); if(gd){ S.diff=Math.max(0,Math.min(2,S.diff+ +gd.dataset.gamediff)); if($('dm'))$('dm').textContent='▶ ZORLUK: '+DN[S.diff]; saveSettings(); renderBotRows(); return; } const bd=e.target.closest('[data-diff]'); if(bd){ const d=+bd.dataset.d; BOT_DIFF_ENEMY=Math.max(0,Math.min(3,BOT_DIFF_ENEMY+d)); BOT_DIFF_FRIEND=BOT_DIFF_ENEMY; BOT_DIFF=BOT_DIFF_ENEMY; saveSettings(); renderBotRows(); } };
 $('botRows').onclick=e=>{const b=e.target.closest('[data-bot]'); if(!b)return; const idx=+b.dataset.bot, d=+b.dataset.d; if(idx==0)BOT_CT=Math.max(0,Math.min(10,BOT_CT+d)); else BOT_T=Math.max(0,Math.min(10,BOT_T+d)); if(!LAN.enabled&&BOT_CT+BOT_T===0){if(idx===0)BOT_CT=1;else BOT_T=1;} saveSettings(); renderBotRows(); snd(520,.045,'sine',.045); };
 $('botSelect').onclick=e=>{const b=e.target.closest('[data-preset]'); if(!b)return; const [a,bb]=b.dataset.preset.split(',').map(Number); BOT_CT=Math.max(0,Math.min(10,a|0)); BOT_T=Math.max(0,Math.min(10,bb|0)); if(!LAN.enabled&&BOT_CT+BOT_T===0)BOT_CT=1; saveSettings(); renderBotRows(); snd(600,.08,'sine',.15); };
 $('botNext').onclick=()=>{ enforceLandscape(); openCharacterSelect(); }; $('botBack').onclick=()=>{ $('botSelect').classList.remove('on'); $('mapSelect').classList.add('on'); };
@@ -2515,10 +2522,9 @@ snd=function(f,d,ty,v){ if(!AC)return; const n=AC.currentTime,o=AC.createOscilla
  setInterval(()=>{ const n=performance.now(), dt=Math.min(.1,(n-_rt)/1000); _rt=n; try{ if(P.kick>0){ if(P.fire&&PLAYING) return; const r=Math.min(P.kick,dt*.6); P.kick-=r; pitch-=r; if(P.kick<1e-4)P.kick=0; } }catch(e){} },16);
  // online akis
  const _nd2=netDisconnect; netDisconnect=function(){ NET.cfg=null; return _nd2.apply(this,arguments); };
- $('onlineStart').onclick=()=>{ if(!NET.active||!NET.host)return; $('onlinePanel').classList.remove('on'); S.map=Number($('onlineMap').value)||0; openMapSelect(); };
- $('mapBack').onclick=()=>{ $('mapSelect').classList.remove('on'); if(NET.active) $('onlinePanel').classList.add('on'); else $('menu').classList.add('on'); };
+ $('mapBack').onclick=()=>{ $('mapSelect').classList.remove('on'); $('menu').classList.add('on'); };
  $('botNext').onclick=()=>{ enforceLandscape(); if(NET.active&&NET.host){ NET.cfg={b:[BOT_CT,BOT_T],diff:BOT_DIFF_ENEMY}; netSend({action:'start',map:S.map,bots:[BOT_CT,BOT_T],diff:BOT_DIFF_ENEMY}); } openCharacterSelect(); };
- $('charBack').onclick=()=>{ $('charSelect').classList.remove('on'); if(NET.active){ if(NET.host) openBotSelect(); else $('onlinePanel').classList.add('on'); } else if(LAN.enabled){ $('lanPanel').classList.add('on'); } else openBotSelect(); };
+ $('charBack').onclick=()=>{ $('charSelect').classList.remove('on'); if(NET.active){ $('menu').classList.add('on'); } else if(LAN.enabled){ $('lanPanel').classList.add('on'); } else openBotSelect(); };
  // gercek sarjor sesleri (kendi uretimimiz kaldirildi)
  window.RELOAD_SRC=window.RELOAD_SRC||{}; const RLB={};
  const loadRL=()=>{ if(!AC) return; for(const k in RELOAD_SRC){ if(RLB[k]!==undefined) continue; RLB[k]=null; try{ const bin=Uint8Array.from(atob(RELOAD_SRC[k]),c=>c.charCodeAt(0)).buffer; AC.decodeAudioData(bin,b=>{RLB[k]=b},()=>{}); }catch(e){} } };
@@ -6610,69 +6616,137 @@ document.addEventListener('click',function(e){
 </script>
 
 
-<script id="da-lobby-v1">
-/* V89: online lobi - arkadas karakterleri lobi seridinde + harita sec tusu */
+<script id="da-lobby-v2">
+/* V92: online lobi ana menude - davet + oyunu baslat + arkadasin 3D karakteri */
 (function(){
  'use strict';
- const wait=(fn,n=0)=>{try{if(fn())return}catch(e){}if(n<120)setTimeout(()=>wait(fn,n+1),250)};
+ const wait=(fn,n=0)=>{try{if(fn())return}catch(e){}if(n<160)setTimeout(()=>wait(fn,n+1),250)};
  const $=id=>document.getElementById(id);
- try{
-  const css=document.createElement('style');css.textContent='#daLobbyStrip{margin-top:8px}#daLobbyStrip:empty{display:none}#daLobbyStrip .daLbTitle{font-size:11px;letter-spacing:2px;color:#8fd6ff;font-weight:900;margin-bottom:6px}#daLobbyStrip .daLbRow{display:flex;gap:8px;flex-wrap:wrap}.daLbCard{width:86px;padding:6px;border:1px solid #38b6ff55;border-radius:10px;background:linear-gradient(180deg,#14202c,#0a1219);text-align:center}.daLbCard.me{border-color:#ffd70088}.daLbCard img{width:64px;height:64px;object-fit:contain}.daLbCard b{display:block;font-size:10px;color:#eaf2ff;max-width:74px;margin:0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.daLbCard small{font-size:9px;color:#8fa3b0;font-weight:900}#daLobbyMapPick{position:fixed;inset:0;z-index:30001;display:flex;align-items:center;justify-content:center;background:#000c;padding:16px}.daLbPickCard{width:min(420px,92vw);max-height:84dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,#1a2127,#12171b);border:1px solid #ffb43a88;border-radius:16px;padding:14px;gap:10px}.daLbPickCard>b{color:#ffd700;font-size:15px;letter-spacing:1px}.daLbPickList{overflow-y:auto;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;touch-action:pan-y}.daLbPickList .k{width:100%}';document.head.appendChild(css);
- }catch(e){}
- function ready(){return typeof NET!=='undefined'&&NET&&$('onlinePanel')&&$('daLobbyMap')&&typeof MAPS!=='undefined'&&MAPS.length}
- let ROSTER={},stripTimer=0,hbTimer=0,lastRoom=null;
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ try{
+  const css=document.createElement('style');css.textContent='#daLobbyBar{display:none;flex-direction:column;align-items:center;gap:7px;width:min(470px,84vw);margin:0 auto 8px;padding:10px 12px;border:1px solid #38b6ff;border-radius:12px;background:rgba(8,18,26,.9);box-shadow:0 6px 20px #0007}#daLobbyBar.on{display:flex}#daLobbyInfo{font-size:12px;color:#8fd6ff;font-weight:900;letter-spacing:1px;text-align:center}.daLbBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}.daLbBtns .k{flex:1;min-width:150px;min-height:46px}#daLobbyWait{display:none;font-size:11px;color:#ffd36e;font-weight:900;text-align:center}#daInviteOv{position:fixed;inset:0;z-index:30002;display:flex;align-items:center;justify-content:center;background:#000d;padding:16px}.daInvCard{width:min(360px,92vw);display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(180deg,#1a2127,#12171b);border:1px solid #38b6ff;border-radius:16px;padding:18px;text-align:center}.daInvCard b{color:#ffd700;font-size:16px;letter-spacing:1px}.daInvCard small{color:#9ab;font-size:12px}#daInvCode{font-size:30px;font-weight:900;letter-spacing:4px;color:#8fd6ff;background:#08121a;border:1px dashed #38b6ff88;border-radius:10px;padding:10px 18px;user-select:all}#daMenuHeroFrW{position:absolute;right:38vw;bottom:0;width:24vw;max-width:280px;height:68%;z-index:1;pointer-events:none;display:none}#daMenuHeroFrW.on{display:block}#daMenuHeroFr{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 22px rgba(0,0,0,.6))}#daMenuHeroFrName{position:absolute;top:-4px;left:50%;transform:translateX(-50%);max-width:96%;color:#f0d49a;background:rgba(5,10,12,.72);border:1px solid #d5ad65;border-radius:9px;padding:5px 9px;font-size:11px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:820px){#daMenuHeroFrW{right:44vw;width:32vw;max-width:210px;height:54%}#daMenuHeroFrName{font-size:9px;padding:4px 7px}}';document.head.appendChild(css);
+ }catch(e){}
+ function ready(){return typeof NET!=='undefined'&&NET&&typeof MAPS!=='undefined'&&MAPS.length&&$('menu')&&typeof charGeo==='function'&&typeof PVVS!=='undefined'}
+ let ROSTER={},lastRoom=null;
  function myTeam(){try{return (typeof P!=='undefined'&&P&&P.team)||'CT'}catch(e){return 'CT'}}
  function myCharIdx(){try{const t=myTeam();return ((t==='CT'?(typeof KC!=='undefined'?KC:0):(typeof KT!=='undefined'?KT:0))|0)}catch(e){return 0}}
- function charSrc(team,idx){try{if(typeof charPngFor==='function')return charPngFor(team,idx)}catch(e){}return ''}
- function upsert(d){try{if(!d||!d.id)return;ROSTER[d.id]={name:d.name||'Oyuncu',team:d.team==='T'?'T':'CT',character:Math.max(0,Math.min(31,d.character|0)),at:Date.now()}}catch(e){}}
- function drop(id){try{delete ROSTER[id]}catch(e){}}
- window.daLobbyUpsert=upsert;window.daLobbyDrop=drop;
- function renderStrip(){
-  try{
-   const strip=$('daLobbyStrip');if(!strip)return;
-   const on=$('onlinePanel').classList.contains('on')&&NET.active;
-   if(!on){strip.innerHTML='';return}
-   const now=Date.now();
-   for(const k in ROSTER){if(now-(ROSTER[k].at||0)>7000)delete ROSTER[k]}
-   const mine={name:(localStorage.getItem('cs_uname')||'SEN'),team:myTeam(),character:myCharIdx(),me:1};
-   const list=[mine].concat(Object.keys(ROSTER).map(k=>ROSTER[k]));
-   strip.innerHTML='<div class=daLbTitle>LOBİ • '+list.length+' OYUNCU</div><div class=daLbRow>'+list.map(p=>'<div class=daLbCard'+(p.me?' me':'')+'><img src="'+charSrc(p.team,p.character)+'" alt=""><b>'+esc(p.name)+'</b><small>'+(p.me?'SEN':p.team)+'</small></div>').join('')+'</div>';
-  }catch(e){}
- }
+ function upsert(d){try{if(!d||!d.id)return;ROSTER[d.id]={name:d.name||'Oyuncu',team:d.team==='T'?'T':'CT',character:Math.max(0,Math.min(31,d.character|0)),at:Date.now()};if(window.daMenuFriendSync)window.daMenuFriendSync()}catch(e){}}
+ window.daLobbyUpsert=upsert;
+ window.daLobbyEnter=function(room){try{const b=$('daLobbyBar');if(!b)return;const info=$('daLobbyInfo');if(info)info.textContent='ODA: '+((room&&room.name)||'')+' • KOD: '+((room&&room.id)||'');ROSTER={};lastRoom=NET.roomId;if(window.daMenuFriendSync)window.daMenuFriendSync()}catch(e){}};
  function beat(){
   try{
    if(!NET.active)return;
-   if(NET.roomId!==lastRoom){lastRoom=NET.roomId;ROSTER={}}
-   if($('onlinePanel').classList.contains('on')&&(typeof PLAYING==='undefined'||!PLAYING))netSend({action:'relay',data:{type:'lobby',team:myTeam(),character:myCharIdx()}});
+   if(NET.roomId!==lastRoom){lastRoom=NET.roomId;ROSTER={};if(window.daMenuFriendSync)window.daMenuFriendSync()}
+   const now=Date.now();let ch=0;
+   for(const k in ROSTER){if(now-(ROSTER[k].at||0)>7000){delete ROSTER[k];ch=1}}
+   if(ch&&window.daMenuFriendSync)window.daMenuFriendSync();
+   if(typeof PLAYING==='undefined'||!PLAYING)netSend({action:'relay',data:{type:'lobby',team:myTeam(),character:myCharIdx()}});
   }catch(e){}
  }
- let mop=null;
- function closePick(){try{if(mop){mop.remove();mop=null}}catch(e){}}
- function openPick(){
+ /* ---- arkadas 3D karakter (kendi WebGL baglami) ---- */
+ let F={gl:null,loc:null,buf:null,count:0,center:[0,0,0],sig:'',raf:0,_t:0};
+ function frInit(){
+  if(F.gl)return true;
+  const cv=$('daMenuHeroFr');if(!cv)return false;
+  const gl=cv.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power'});if(!gl)return false;
+  const compile=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh)||'shader');return sh};
   try{
-   if(mop){closePick();return}
-   if(!NET.active)return;
-   mop=document.createElement('div');mop.id='daLobbyMapPick';
-   mop.innerHTML='<div class=daLbPickCard><b>🗺 HARİTA SEÇ</b><div class=daLbPickList>'+MAPS.map((m,i)=>'<button class="k'+(i===S.map?' a':'')+'" data-m="'+i+'">'+esc(m.title||m.n)+'</button>').join('')+'</div><button class=k id=daLbPickX>KAPAT</button></div>';
-   document.body.appendChild(mop);
-   mop.addEventListener('click',e=>{
-    const b=e.target&&e.target.closest?e.target.closest('[data-m]'):null;
-    if(b){const i=+b.dataset.m;
-     if(NET.host){try{S.map=i}catch(_){}const sel=$('onlineMap');if(sel)sel.value=String(i);netSend({action:'setmap',map:i});if(typeof say==='function')try{say('HARİTA SEÇİLDİ: '+(MAPS[i].n||''),2)}catch(_){}}
-     else if(typeof say==='function')try{say('SADECE SUNUCU SAHİBİ HARİTA SEÇEBİLİR',2)}catch(_){}
-     closePick();return}
-    if(e.target===mop||(e.target&&e.target.id==='daLbPickX'))closePick();
-   });
-  }catch(e){}
+   const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,PVVS));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,PVFS));gl.linkProgram(p);
+   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('link');
+   F.gl=gl;F.prog=p;F.buf=gl.createBuffer();
+   F.loc={P:gl.getAttribLocation(p,'P'),N:gl.getAttribLocation(p,'N'),C:gl.getAttribLocation(p,'C'),MV:gl.getUniformLocation(p,'MV'),PR:gl.getUniformLocation(p,'PR')};
+   gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+   return true;
+  }catch(e){F.gl=null;return false}
  }
+ function frRebuild(team,idx){
+  if(!frInit())return;
+  try{
+   const geo=charGeo(team,idx),a=geo.a;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+   for(let i=0;i<geo.n;i+=9)for(let k=0;k<3;k++){const v=a[i+k];if(v<mn[k])mn[k]=v;if(v>mx[k])mx[k]=v}
+   F.center=mn.map((v,k)=>(v+mx[k])*.5);
+   const gl=F.gl;gl.bindBuffer(gl.ARRAY_BUFFER,F.buf);gl.bufferData(gl.ARRAY_BUFFER,a.subarray(0,geo.n),gl.STATIC_DRAW);
+   F.count=geo.n/9;
+  }catch(e){F.count=0}
+ }
+ function frDraw(now){
+  F.raf=requestAnimationFrame(frDraw);
+  if(F._t&&now-F._t<33)return;F._t=now;
+  const cv=$('daMenuHeroFr'),wrap=$('daMenuHeroFrW');
+  if(!cv||!F.gl||!F.count)return;
+  const gl=F.gl;
+  const vis=wrap&&wrap.classList.contains('on')&&NET.active&&$('menu').classList.contains('on')&&(typeof PLAYING==='undefined'||!PLAYING);
+  const dpr=Math.min(1.5,window.devicePixelRatio||1),w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.max(1,Math.round(cv.clientHeight*dpr));
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(!vis)return;
+  gl.useProgram(F.prog);gl.bindBuffer(gl.ARRAY_BUFFER,F.buf);
+  gl.enableVertexAttribArray(F.loc.P);gl.vertexAttribPointer(F.loc.P,3,gl.FLOAT,false,36,0);
+  gl.enableVertexAttribArray(F.loc.N);gl.vertexAttribPointer(F.loc.N,3,gl.FLOAT,false,36,12);
+  gl.enableVertexAttribArray(F.loc.C);gl.vertexAttribPointer(F.loc.C,3,gl.FLOAT,false,36,24);
+  const yaw=(now||performance.now())*.00016;
+  const MV=mul(tr(0,-.02,-3.05),mul(rX(.035),mul(rY(yaw),tr(-F.center[0],-F.center[1],-F.center[2]))));
+  const PR=persp(1.78,w/h,.08,35);
+  gl.uniformMatrix4fv(F.loc.MV,false,new Float32Array(MV));gl.uniformMatrix4fv(F.loc.PR,false,new Float32Array(PR));
+  gl.drawArrays(gl.TRIANGLES,0,F.count);
+ }
+ window.daMenuFriendSync=function(){
+  try{
+   const wrap=$('daMenuHeroFrW');if(!wrap)return;
+   const keys=Object.keys(ROSTER),f=keys.length?ROSTER[keys[0]]:null;
+   const lbl=$('daMenuHeroFrName');
+   if(!f){wrap.classList.remove('on');F.count=0;if(lbl)lbl.textContent='';return}
+   wrap.classList.add('on');
+   const sig=(f.team||'CT')+'/'+(f.character|0);
+   if(F.sig!==sig){F.sig=sig;frRebuild(f.team,f.character)}
+   if(lbl)lbl.textContent=f.name||'';
+  }catch(e){}
+ };
  function install(){
   if(!ready())return false;
-  const mapBtn=$('daLobbyMap');
-  mapBtn.addEventListener('click',openPick);
-  setInterval(()=>{try{$('daLobbyMap').style.display=(NET.active&&$('onlinePanel').classList.contains('on'))?'block':'none'}catch(e){}},800);
-  clearInterval(hbTimer);hbTimer=setInterval(beat,2000);beat();
-  clearInterval(stripTimer);stripTimer=setInterval(renderStrip,1000);
+  const menu=$('menu');
+  if(!$('daLobbyBar')){
+   const bar=document.createElement('div');bar.id='daLobbyBar';
+   bar.innerHTML='<div id=daLobbyInfo></div><div class=daLbBtns><button class="k" id=daLobbyInvite>\ud83d\udc65 ARKADA\u015e DAVET ET</button><button class="k a" id=daLobbyStart>\u25b6 OYUNU BA\u015eLAT</button></div><span id=daLobbyWait>KURUCU BA\u015eLATMASINI BEKLEY\u0130YOR\u2026</span>';
+   const shopRow=menu.querySelector('div[style*="min(470px"]');
+   if(shopRow)menu.insertBefore(bar,shopRow);else menu.appendChild(bar);
+  }
+  if(!$('daMenuHeroFrW')){
+   const wrap=document.createElement('div');wrap.id='daMenuHeroFrW';
+   wrap.innerHTML='<canvas id=daMenuHeroFr></canvas><div id=daMenuHeroFrName></div>';
+   menu.appendChild(wrap);
+  }
+  $('daLobbyStart').addEventListener('click',()=>{try{if(NET.active&&NET.host&&typeof openMapSelect==='function')openMapSelect()}catch(e){}});
+  $('daLobbyInvite').addEventListener('click',()=>{
+   try{
+    if(!NET.active)return;
+    let ov=$('daInviteOv');if(ov){ov.remove();return}
+    ov=document.createElement('div');ov.id='daInviteOv';
+    ov.innerHTML='<div class=daInvCard><b>\ud83d\udc65 ARKADA\u015eINI DAVET ET</b><small>Bu kodu arkada\u015f\u0131na g\u00f6nder, ONLINE \u2022 KATIL bölümünden girsin:</small><div id=daInvCode>'+esc(NET.roomId||'')+'</div><div style="font-size:11px;color:#9ab">'+esc(LAN.room||'')+'</div><button class="k a" id=daInvCopy>KODU KOPYALA</button><button class=k id=daInvX>KAPAT</button></div>';
+    document.body.appendChild(ov);
+    const code=NET.roomId||'';
+    $('daInvCopy').addEventListener('click',()=>{
+     const done=()=>{try{say&&say('KOD KOPYALANDI: '+code,2)}catch(e){}try{ov.remove()}catch(e){}};
+     try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done,done);return}}catch(e){}
+     const el=$('daInvCode');try{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy')}catch(e){}done();
+    });
+    $('daInvX').addEventListener('click',()=>{try{ov.remove()}catch(e){}});
+   }catch(e){}
+  });
+  if(!F.raf)F.raf=requestAnimationFrame(frDraw);
+  setInterval(beat,2000);
+  setInterval(()=>{
+   try{
+    const bar=$('daLobbyBar');if(!bar)return;
+    const show=NET.active&&$('menu').classList.contains('on')&&(typeof PLAYING==='undefined'||!PLAYING);
+    bar.classList.toggle('on',show);
+    if(show){
+     const st=$('daLobbyStart'),wt=$('daLobbyWait');
+     if(st)st.style.display=NET.host?'':'none';
+     if(wt)wt.style.display=NET.host?'none':'';
+    }
+   }catch(e){}
+  },700);
   return true;
  }
  wait(install);
