@@ -665,6 +665,14 @@ wss.on('connection', (ws, req) => {
       listAll(); return;
     }
 
+    if (m.action === 'setmap') {
+      const r = rooms.get(c.roomId); if (!r || !c.host) return;
+      r.map = num(m.map, 0, MAX_MAP, 0) | 0;
+      broadcastAll(r, { type: 'relay', data: { type: 'chat', id: crypto.randomBytes(6).toString('hex'),
+        name: 'SİSTEM', text: 'Harita ' + (r.map + 1) + ' olarak seçildi', sys: true, at: Date.now() } });
+      listAll(); return;
+    }
+
     if (m.action === 'relay') {
       const r = rooms.get(c.roomId); if (!r) return;
       const d = m.data; if (!d || typeof d !== 'object') return;
@@ -698,6 +706,11 @@ wss.on('connection', (ws, req) => {
         c.chatAt = now;
         broadcastAll(r, { type: 'relay', data: { type: 'chat', id: crypto.randomBytes(6).toString('hex'),
           name: str(c.user || c.name, 18, 'Oyuncu'), text: message, at: now } });
+      } else if (d.type === 'lobby') {
+        // Lobi varligi: karakter onizlemesi icin hafif paket (2s'de bir, tuslarla sinirli).
+        broadcast(r, ws, { type: 'relay', data: { type: 'lobby', id: c.playerId,
+          name: str(c.user || c.name, 18, 'Oyuncu'), team: d.team === 'T' ? 'T' : 'CT',
+          character: num(d.character, 0, 31, 0) | 0 } });
       } else if (d.type === 'botKill') {
         // Bot simulations remain client-side; relay the confirmed local kill so every scoreboard agrees.
         const victimName = str(d.victimName, 40, 'BOT').replace(/[\u0000-\u001F\u007F]/g, '').trim() || 'BOT';
