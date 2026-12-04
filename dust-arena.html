@@ -6690,10 +6690,10 @@ document.addEventListener('click',function(e){
  document.body.appendChild(el);
  const TIPS=['Siperleri kullan: \u015farj\u00f6r de\u011fi\u015ftirirken bile g\u00f6vdeni koru.','E\u011filerek (C) al\u00e7ak ge\u00e7itlerden sessiz\u00e7e ge\u00e7.','Bomba kuruluysa geri say\u0131m bitmeden s\u00f6k!','Kafa vuru\u015fu +10 COIN kazand\u0131r\u0131r.','Haritan\u0131n \u00e7epe\u00e7evre yolunu kullanarak arkadan dola\u015f.','M\u00fcttefik botlar\u0131n yan\u0131nda ilerle, tek ba\u015f\u0131na verme.'];
  let _hideTimer=0,_barTimer=0;
- function showLoading(){
+ function showLoading(lbl){
   try{
    const mp=(typeof MP!=='undefined'&&MP)?((MP.title||MP.n||'ARENA')):'ARENA';
-   $('daLdMap').textContent='\ud83d\uddfa '+mp;
+   $('daLdMap').textContent=lbl||('\ud83d\uddfa '+mp);
    $('daLdTip').textContent=TIPS[(Math.random()*TIPS.length)|0];
    el.classList.add('on');
    const flk=$('daLdFlakes');if(flk&&!flk.childElementCount){for(let k=0;k<16;k++){const sp=document.createElement('span');sp.className='daLdFlake';sp.textContent='\u2744';sp.style.left=(Math.random()*96)+'%';sp.style.fontSize=(8+Math.random()*14)+'px';sp.style.animationDuration=(3.5+Math.random()*4)+'s';sp.style.animationDelay=(-Math.random()*5)+'s';flk.appendChild(sp)}}
@@ -6714,6 +6714,8 @@ document.addEventListener('click',function(e){
   }catch(e){el.classList.remove('on');SO=0}
  }
  window.daHideLoading=hideLoading;
+ // V91: oyun acilir acilmaz 5 saniyelik Xmas yuklenme ekrani
+ try{setTimeout(()=>showLoading('\u23f3 Y\u00dcKLEN\u0130YOR\u2026'),80)}catch(e){}
  if(typeof startMatch==='function'){
   const _sm=startMatch;
   startMatch=function(){const r=_sm.apply(this,arguments);showLoading();return r};
