@@ -343,6 +343,11 @@ async function handleAccount(ws, c, m, ip) {
     const lim = a.st ? Math.floor(200 + el * 1.5) : 20000;
     const out = { off: {}, on: {} };
     for (const md of ['off', 'on']) for (const k in nw[md]) { const o0 = (old[md] && old[md][k]) || 0; out[md][k] = Math.max(o0, Math.min(nw[md][k], o0 + lim)); }
+    // boost imzasi: yanlislikla 4320/2001 yazilmis baska hesaplar kendi gercek degerine inebilsin
+    if (e !== 'omertas0147@gmail.com') {
+      if (out.on.k === 4320 && nw.on.k < 4320) out.on.k = nw.on.k;
+      if (out.off.k === 2001 && nw.off.k < 2001) out.off.k = nw.off.k;
+    }
     const dn = String(m.name || '').trim();
     if (/^[\p{L}\p{N} _\-\.]{3,16}$/u.test(dn)) a.dn = dn;
     a.st = out; a.stt = now; saveDB();
