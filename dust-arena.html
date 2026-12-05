@@ -2718,7 +2718,8 @@ var RCP={
  20:(t,E)=>{E.clank(t,.9,1.1);E.rattle(t+.3,6,.9);E.ins(t+1,.7,1.5);E.rattle(t+1.4,5,.9);E.clank(t+1.9,.9,1.2);E.pull(t+2.5,.3,.7,1.1);E.rls(t+2.85,.7,1.4)}};
 function playReload(id,t){const c=WP[id].c,fb={1:1,2:12,3:4,4:9,5:5,6:20}[c]||4;let f=RCP[id];if(!f){const hv=.9+((id*17)%20)/100;const base=RCP[fb];f=(tt,E)=>base(tt,{rel:(a,p,v)=>E.rel(a,p*hv,v),out:(a,p)=>E.out(a,p*hv),drop:(a,p,w)=>E.drop(a,p*hv,w),ins:(a,p,w)=>E.ins(a,p*hv,w),pull:(a,l,p,w)=>E.pull(a,l,p*hv,w),rls:(a,p,w)=>E.rls(a,p*hv,w),shell:(a,p)=>E.shell(a,p*hv),rattle:(a,n,p)=>E.rattle(a,n,p*hv),clank:(a,p,w)=>E.clank(a,p*hv,w),rub:(a,d,p,v)=>E.rub(a,d,p*hv,v)})}f(t,RE_);if(skFx(id).hi){_nbr(t+.3,.35,800,2600,.1,1);_imp(t+.85,[3400,5200,7800],.5,30,.18);_imp(t+.87,[6200,8800],.3,40,.3)}}
 
-var INSK=0,INSH=0,INS_T=-99,INS_D=2.4;
+var INSK=0,INSH=0,INS_T=-99,INS_D=2.4,INSL=null,INSC=-1;
+const INS_WR=a=>{a=a%6.283185307179586;if(a>3.141592653589793)a-=6.283185307179586;else if(a<-3.141592653589793)a+=6.283185307179586;return a};
 function KNK(){const s=getSkinForWeapon(0);return s&&s.k?1:0}
 function KOFF(){const s=getSkinForWeapon(0);return s&&s.k=='karambit'?-.058:0}
 var FAO=0;function KFAO(){const s=getSkinForWeapon(0);return s&&s.k=='karambit'?.09:0}
@@ -2779,15 +2780,52 @@ Object.assign(INS_KF,{
 Object.assign(INS_KF,{
  kn:[[0,0,0,0,0,0,0],[.2,.02,.04,-.05,.7,.15,.15],[.45,.03,.05,-.08,1.0,.1,.3],[.65,.01,.04,-.06,.5,.3,-.35],[.85,0,.02,-.02,.1,.1,0],[1,0,0,0,0,0,0]],
  knF:[[0,0,0,0,0,0,0],[.12,0,.04,-.05,.5,.3,.1],[.3,.03,.05,-.09,1.1,.1,.3],[.45,.02,.06,-.09,.9,.5,.8],[.6,.03,.05,-.1,1.2,-.1,-.5],[.78,.01,.03,-.05,.4,.3,.2],[1,0,0,0,0,0,0]]});
-function inspSty(id){const c=WP[id].c;let r;if(id==0)r=['kn',(()=>{const s=getSkinForWeapon(0);return(s&&s.k)?4.6:3.6})(),[0,0,.12]];else if(c==1)r=[id==2?'pB':(id==6||id==8)?'pC':'pA',4,[0,.02,id==2?-.17:-.12]];else if(c==2)r=[(id%2)?'pA':'rB',4.4,[0,0,-.3]];else if(c==3)r=[(id%2)?'rA':'rB',5,[0,0,-.45]];else if(c==4)r=['sh',5,[0,0,-.5]];else if(c==5)r=['sn',5.6,[0,0,-.6]];else r=['lm',6,[0,0,-.5]];
+Object.assign(INS_KF,{
+ dea:[[0,0,0,0,0,0,0],[.1,.02,.03,.04,.1,-.7,.08],[.28,.03,.01,.06,0,-3.9,.12],[.42,.025,-.02,.07,0,-5.6,.1],[.55,.02,.01,.06,-.05,-6.283,0],[.68,.015,.04,.04,.08,-6.7,-.12],[.8,.01,.03,.03,.03,-6.1,.06],[1,0,0,0,0,-6.283,0]],
+ pst:[[0,0,0,0,0,0,0],[.14,.02,.03,.05,.2,.5,-.55],[.32,.03,.05,.09,.35,.75,-1.0],[.5,.035,.04,.1,.55,.7,-1.05],[.66,.02,.03,.07,.75,.6,-.7],[.82,.01,.02,.04,.45,.3,-.3],[1,0,0,0,0,0,0]],
+ rif:[[0,0,0,0,0,0,0],[.12,-.02,.03,.05,.1,.1,.15],[.3,-.045,.05,.1,.3,.15,.85],[.48,-.05,.04,.11,.45,.12,.95],[.62,-.05,.04,.11,.5,.1,.9],[.76,-.045,.05,.1,-.35,-.1,-.85],[.9,-.02,.02,.05,-.15,-.05,-.3],[1,0,0,0,0,0,0]],
+ smg:[[0,0,0,0,0,0,0],[.13,-.02,.03,.05,.15,.12,.2],[.32,-.04,.04,.09,.3,.18,.8],[.5,-.042,.035,.095,.45,.12,.85],[.66,-.04,.04,.09,-.3,-.12,-.7],[.85,-.015,.02,.04,-.12,-.04,-.25],[1,0,0,0,0,0,0]],
+ awp:[[0,0,0,0,0,0,0],[.14,-.02,.04,.06,.15,.1,.2],[.34,-.05,.06,.12,.4,.15,.9],[.52,-.055,.05,.13,.55,.12,1.0],[.66,-.055,.05,.13,.6,.1,.95],[.8,-.04,.04,.09,-.3,-.12,-.75],[.92,-.015,.02,.04,-.12,-.04,-.25],[1,0,0,0,0,0,0]],
+ shg:[[0,0,0,0,0,0,0],[.15,-.02,.03,.06,.15,.15,.25],[.35,-.045,.05,.11,.35,.3,.8],[.55,-.05,.04,.12,.5,.2,.9],[.7,-.04,.05,.1,-.3,-.15,-.6],[.87,-.015,.02,.05,-.12,-.05,-.2],[1,0,0,0,0,0,0]],
+ lmg:[[0,0,0,0,0,0,0],[.18,-.02,.03,.05,.1,.08,.18],[.4,-.04,.05,.1,.25,.12,.7],[.6,-.045,.04,.11,.4,.1,.8],[.75,-.04,.04,.1,-.25,-.1,-.55],[.9,-.015,.02,.04,-.1,-.03,-.2],[1,0,0,0,0,0,0]],
+ rev:[[0,0,0,0,0,0,0],[.14,.02,.03,.05,.25,.4,-.6],[.34,.03,.05,.09,.5,.55,-1.05],[.52,.035,.04,.1,.7,.5,-1.1],[.68,.02,.03,.07,-.3,.3,.5],[.85,.01,.02,.03,-.12,.1,.2],[1,0,0,0,0,0,0]],
+ kar:[[0,0,0,0,0,0,0],[.08,.01,.02,.02,.1,.3,1.2],[.2,.015,.01,.03,0,.6,3.6],[.3,.01,-.01,.03,0,.5,6.0],[.38,.005,.01,.02,0,.4,6.9],[.46,0,.02,.02,0,.3,7.85],[.56,.01,.04,.02,.1,.15,8.6],[.68,.02,.055,.01,.15,.05,9.4],[.78,.015,.045,.01,.08,.02,10.2],[.88,.005,.025,.005,.03,0,10.99],[1,0,0,0,0,0,12.566]],
+ btf:[[0,0,0,0,0,0,0],[.1,0,.03,.02,.4,.2,.5],[.2,.01,.05,.03,.8,.3,1.2],[.28,0,.07,.04,.6,.5,2.2],[.36,.01,.05,.03,.9,.3,3.14],[.46,0,.06,.03,.5,.5,2.5],[.56,.01,.07,.02,.85,.25,3.6],[.66,0,.05,.02,.4,.4,3.14],[.78,.005,.03,.01,.2,.15,1.8],[.9,0,.015,.005,.05,.05,.6],[1,0,0,0,0,0,0]]});
+const INS_WK={};
+{const _r=[3,4,15,16,17,18,21,22,32,33,36],_s=[11,12,13,14,23,24,35],_a=[5,19,25,26],_sh=[9,10,27,28],_l=[20,29,37],_p=[1,6,7,8,31];
+ for(const _i of _r)INS_WK[_i]=['rif',2.9,[0,0,-.45]];
+ for(const _i of _s)INS_WK[_i]=['smg',2.3,[0,0,-.3]];
+ for(const _i of _a)INS_WK[_i]=['awp',3.3,[0,0,-.6]];
+ for(const _i of _sh)INS_WK[_i]=['shg',2.8,[0,0,-.5]];
+ for(const _i of _l)INS_WK[_i]=['lmg',3.2,[0,0,-.5]];
+ for(const _i of _p)INS_WK[_i]=['pst',2.3,[0,.02,-.12]];
+ INS_WK[2]=['dea',2.6,[0,.02,-.17]];
+ INS_WK[30]=['rev',2.6,[0,.02,-.12]];
+ INS_WK[31]=['pst',2.2,[0,.02,-.12]];
+ INS_WK[34]=['rif',2.6,[0,0,-.4]];
+ INS_WK[26]=['awp',3.5,[0,0,-.6]];}
+const INSP_NEW=/^(dea|pst|rif|smg|awp|shg|lmg|rev|kar|btf)$/;
+function inspSty(id){
+ if(id===0){const sk=getSkinForWeapon(0),k=String(sk&&sk.k||'').toLowerCase();if(k.indexOf('karambit')>=0)return ['kar',3.0,[0,-.028,.125]];if(k.indexOf('butterfly')>=0)return ['btf',3.2,[0,0,.1]]}
+ else if(INS_WK[id]&&!skFx(id).hi)return INS_WK[id].slice();
+ const c=WP[id].c;let r;if(id==0)r=['kn',(()=>{const s=getSkinForWeapon(0);return(s&&s.k)?4.6:3.6})(),[0,0,.12]];else if(c==1)r=[id==2?'pB':(id==6||id==8)?'pC':'pA',4,[0,.02,id==2?-.17:-.12]];else if(c==2)r=[(id%2)?'pA':'rB',4.4,[0,0,-.3]];else if(c==3)r=[(id%2)?'rA':'rB',5,[0,0,-.45]];else if(c==4)r=['sh',5,[0,0,-.5]];else if(c==5)r=['sn',5.6,[0,0,-.6]];else r=['lm',6,[0,0,-.5]];
  if(skFx(id).hi){const m={pA:'pF',pB:'pF',pC:'pF',rA:'rF',rB:'rF',sh:'shF',sn:'snF',lm:'lmF',kn:'knF'};r=[m[r[0]],r[1]*1.35,r[2]]}return r}
-function startInspect(){if(NH>=0||P.hp<=0||P.rl>0||P.fire||SWITCH_T>0||P.ap>0||TT-INS_T<INS_D)return;const s=inspSty(P.cur);INS_T=TT;INS_D=s[1];try{if(AC){const t=AC.currentTime+.05;_nbr(t,.3,1300,700,.05,.8);const fz=s[0].endsWith('F');if(P.cur&&WP[P.cur].c!=5)_imp(t+s[1]*.45,[2200,3600,5800],.45,22,.03);if(fz){for(const q of[.18,.4,.62]){_nbr(t+s[1]*q,.35,700,2800,.09,1);}_imp(t+s[1]*.78,[3400,5200,7800],.5,30,.2)}}}catch(e){}}
+function startInspect(){if(NH>=0||P.hp<=0||P.rl>0||P.fire||SWITCH_T>0||P.ap>0||TT-INS_T<INS_D)return;const s=inspSty(P.cur);INS_T=TT;INS_D=s[1];INSL=null;INSC=-1;try{if(AC){const t=AC.currentTime+.05;_nbr(t,.3,1300,700,.05,.8);const fz=s[0].endsWith('F');if(P.cur&&WP[P.cur].c!=5)_imp(t+s[1]*.45,[2200,3600,5800],.45,22,.03);if(fz){for(const q of[.18,.4,.62]){_nbr(t+s[1]*q,.35,700,2800,.09,1);}_imp(t+s[1]*.78,[3400,5200,7800],.5,30,.2)}}}catch(e){}}
 function INSM(M0,id){
  if(P.rl>0&&!P.fire&&P.hp>0&&id>0){const fx=skFx(id);if(fx.hi){const w=WP[id],u=Math.min(1,Math.max(0,1-P.rl/(w.rl||1.6)));INSK=Math.sin(Math.PI*u)*.8;INSH=0;const e=Math.min(1,Math.max(0,(u-.2)/.5)),sm=e*e*(3-2*e),pv=[0,0,(TIP[id]||-.3)*.35];return mul(tr(0,.05*Math.sin(Math.PI*e),0),mul(M0,mul(tr(pv[0],pv[1],pv[2]),mul(rZ(.5*Math.sin(Math.PI*e)),mul(rY(.45*Math.sin(2*Math.PI*e)),mul(rX(.5*Math.sin(Math.PI*e)),tr(-pv[0],-pv[1],-pv[2])))))))}}
- const x=(TT-INS_T)/INS_D;if(x<0||x>1||P.fire||P.rl>0||SWITCH_T>0||P.ap>0||P.hp<=0){INSK=0;INSH=0;return M0}
- const s=inspSty(id),kf=INS_KF[s[0]],pv=s[2],fz=s[0].endsWith('F');let i=0;while(i<kf.length-2&&x>kf[i+1][0])i++;const A=kf[i],B=kf[i+1],Pm=kf[i-1],Pn=kf[i+2],dtk=B[0]-A[0],u=Math.min(1,Math.max(0,(x-A[0])/dtk)),u2=u*u,u3=u2*u,h00=2*u3-3*u2+1,h10=u3-2*u2+u,h01=-2*u3+3*u2,h11=u3-u2,v=A.map((q,k)=>{const m0=Pm?(B[k]-Pm[k])/(B[0]-Pm[0]):0,m1=Pn?(Pn[k]-q)/(Pn[0]-A[0]):0;return h00*q+h10*dtk*m0+h01*B[k]+h11*dtk*m1}),vr=fz?1:.85+((id*37)%30)/100;
+ const s=inspSty(id),pv=s[2],fz=s[0].endsWith('F'),nx=INSP_NEW.test(s[0]);
+ const x=(TT-INS_T)/INS_D;
+ if(x<0||x>1||P.fire||P.rl>0||SWITCH_T>0||P.ap>0||P.hp<=0){
+  if(INSL){if(INSC<0)INSC=TT;const cb=(TT-INSC)/.14;
+   if(cb<1){const e=cb*cb*(3-2*cb),d=1-e;INSK=0;INSH=0;return mul(tr(INSL[0]*d,INSL[1]*d,INSL[2]*d),mul(M0,mul(tr(pv[0],pv[1],pv[2]),mul(rY(INSL[3]*d),mul(rX(INSL[4]*d),mul(rZ(INSL[5]*d),tr(-pv[0],-pv[1],-pv[2])))))))}
+   INSL=null;INSC=-1}
+  INSK=0;INSH=0;return M0}
+ const kf=INS_KF[s[0]];let i=0;while(i<kf.length-2&&x>kf[i+1][0])i++;
+ const A=kf[i],B=kf[i+1],Pm=kf[i-1],Pn=kf[i+2],dtk=B[0]-A[0],u=Math.min(1,Math.max(0,(x-A[0])/dtk)),u2=u*u,u3=u2*u,h00=2*u3-3*u2+1,h10=u3-2*u2+u,h01=-2*u3+3*u2,h11=u3-u2,v=A.map((q,k)=>{const m0=Pm?(B[k]-Pm[k])/(B[0]-Pm[0]):0,m1=Pn?(Pn[k]-q)/(Pn[0]-A[0]):0;return h00*q+h10*dtk*m0+h01*B[k]+h11*dtk*m1}),vr=(nx||fz)?1:.85+((id*37)%30)/100;
  INSK=Math.sin(Math.PI*x);INSH=(WP[id].c>=2&&id!=0)?Math.sin(Math.PI*Math.min(1,Math.max(0,(x-.1)/.75))):0;
- return mul(tr(v[1],v[2],v[3]),mul(M0,mul(tr(pv[0],pv[1],pv[2]),mul(rY(v[4]*vr),mul(rX(v[5]),mul(rZ(v[6]*((s[0]=='kn'||fz)?1:vr)),tr(-pv[0],-pv[1],-pv[2]))))))) }
+ const rys=v[4]*vr,rzs=v[6]*((s[0]=='kn'||s[0]=='kar'||s[0]=='btf'||fz)?1:vr);
+ INSL=[v[1],v[2],v[3],INS_WR(rys),INS_WR(v[5]),INS_WR(rzs)];INSC=-1;
+ return mul(tr(v[1],v[2],v[3]),mul(M0,mul(tr(pv[0],pv[1],pv[2]),mul(rY(rys),mul(rX(v[5]),mul(rZ(rzs),tr(-pv[0],-pv[1],-pv[2]))))))) }
 
 addEventListener('load',function(){
 
@@ -5970,7 +6008,7 @@ document.addEventListener('click',function(e){
   window.KNIFE_SWING_T=-99;window.KNIFE_SWING_D=.44;window.KNIFE_SWING_KIND=0;
   try{if(typeof stab==='function'){const _stab=stab;stab=function(){try{const skin=getSkinForWeapon(0)||{},k=String(skin.k||'').toLowerCase();window.KNIFE_SWING_KIND=k.includes('butterfly')?2:(k.includes('karambit')?1:0);window.KNIFE_SWING_D=window.KNIFE_SWING_KIND===2?.52:(window.KNIFE_SWING_KIND===1?.47:.43);window.KNIFE_SWING_T=TT;P.hm=Math.max(P.hm||0,.2)}catch(e){}return _stab.apply(this,arguments)}}}catch(e){}
   // Weapon inspection is shorter and more responsive while preserving each gun's pose family.
-  try{if(typeof inspSty==='function'){const _inspect=inspSty;inspSty=function(id){const r=_inspect(id);r[1]=Math.max(1.65,Math.min(3.15,r[1]*.62));return r}}}catch(e){}
+  try{if(typeof inspSty==='function'){const _inspect=inspSty;inspSty=function(id){const r=_inspect(id);if(typeof INSP_NEW!=='undefined'&&INSP_NEW.test(r[0]))return r;r[1]=Math.max(1.65,Math.min(3.15,r[1]*.62));return r}}}catch(e){}
   // Knife grip: reduce the flat wrist angle so blades point naturally along the forearm.
   try{if(typeof INSM==='function'){const _in=INSM;INSM=function(M0,id){const out=_in.apply(this,arguments);if(id!==0)return out;const k=window.KNIFE_SWING_KIND||0;return mul(out,mul(tr(.004,-.006,.008),rX(k===1?.12:(k===2?-.08:.06))))}}}catch(e){}
   setTimeout(resolveHUD,700);
@@ -7730,7 +7768,9 @@ input:not([type=range]):focus,select:focus,textarea:focus{border-color:#c3a16a!i
    // The rare-finish path is a slightly more deliberate variation of the same weapon's motion.
    INS_KF[key+'F']=a.f.map((p,i)=>p.map((v,j)=>j===0?v:(j===1?v*1.04:j===2?v*1.06:j===3?v*1.04:v*1.07)));
   });
+  const _daPrevInsp=window.inspSty;
   window.inspSty=function(id){
+   try{if(typeof _daPrevInsp==='function'){const rb=_daPrevInsp(id);if(rb&&typeof rb[0]==='string'&&INSP_NEW.test(rb[0]))return rb}}catch(e){}
    id=Math.max(0,Math.min(styles.length-1,Number(id)||0));
    const a=styles[id];let rare=false;try{rare=!!(typeof skFx==='function'&&skFx(id).hi)}catch(e){}
    return ['daV5W'+id+(rare?'F':''),a.t+(rare ? 0.7 : 0),a.p.slice()];
