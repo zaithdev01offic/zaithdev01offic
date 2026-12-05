@@ -1111,10 +1111,10 @@ function gun(o,M,id,fpv){ /* V29: detaylı 3D silah modelleri + skin tüm silaha
   else if(id==2){m=[.56,.57,.6];f=[.07,.07,.075];f2=[.11,.11,.12];br=[.42,.43,.46]}
   else if(WDC[id]){const q=WDC[id];m=q[0];f=q[1];f2=q[2];br=sc(m,.9)}
   else {m=[.2,.2,.22];f=[.12,.12,.13];f2=[.16,.16,.17];br=[.17,.17,.19]}
- if(has){ if(sk.r==='SIRADAN'){m=sc(sk.c1,.55);f=sc(sk.c1,.5);f2=sc(sk.c1,.45);br=sc(sk.c1,.4)} else {m=sc(sk.c1,.82);f=sc(sk.c2,.8);f2=sc(sk.c2,.6);br=sc([(sk.c1[0]+sk.c2[0])/2,(sk.c1[1]+sk.c2[1])/2,(sk.c1[2]+sk.c2[2])/2],.6);if(fpv===1&&((sk.p0||sk.p)>=1000||sk.collection=='DA_SECRET_GOLD'||String(sk.id).indexOf('DA_EXCL_')===0)){const gk=1.10+.10*Math.sin(TT*2.4)+INSK*.72;m=sc(m,gk);f=sc(f,gk*.95);f2=sc(f2,gk*.9);br=sc(br,gk)}}}
+ if(has){ if(sk.r==='SIRADAN'&&(SKIN_FIN[sk.id]||'').indexOf('da50_')!==0){m=sc(sk.c1,.55);f=sc(sk.c1,.5);f2=sc(sk.c1,.45);br=sc(sk.c1,.4)} else {m=sc(sk.c1,.82);f=sc(sk.c2,.8);f2=sc(sk.c2,.6);br=sc([(sk.c1[0]+sk.c2[0])/2,(sk.c1[1]+sk.c2[1])/2,(sk.c1[2]+sk.c2[2])/2],.6);if(fpv===1&&((sk.p0||sk.p)>=1000||sk.collection=='DA_SECRET_GOLD'||String(sk.id).indexOf('DA_EXCL_')===0)){const gk=1.10+.10*Math.sin(TT*2.4)+INSK*.72;m=sc(m,gk);f=sc(f,gk*.95);f2=sc(f2,gk*.9);br=sc(br,gk)}}}
  const fin=has?(SKIN_FIN[sk.id]||''):'', ZR=([[.15,-.37],[.05,-.35],[.06,-.47],[.53,-1.03],[.47,-1.09],[.54,-1.27]][id]||[.1,TIP[id]]);
- let PT=null; if(has&&sk.r!=='SIRADAN'&&fin&&fin!='gold'&&fin!='cobalt'&&fin!='carbon'&&fin!='redline'&&fin!='asimov'){ const A=sk.c1,C2=sk.c2,mix=t=>[(A[0]+(C2[0]-A[0])*t)*.82,(A[1]+(C2[1]-A[1])*t)*.82,(A[2]+(C2[2]-A[2])*t)*.82];
-  PT=(c,x,y,z)=>{ if(c!==m&&c!==f&&c!==f2&&c!==br) return c; const t=skinT(fin,x,y,z,ZR); let q=mix(t); if(c===f2) q=sc(q,.8); else if(c===br) q=sc(q,.7); if((fin=='neon'||fin=='lightning'||fin=='ice'||fin=='diamond'||fin=='galaxy'||fin=='toxic'||fin=='fire')&&t>=.99) q=sc(q,1.55); return q; }; }
+ let PT=null; if(has&&((sk.r!=='SIRADAN'&&fin&&fin!='gold'&&fin!='cobalt'&&fin!='carbon'&&fin!='redline'&&fin!='asimov')||fin.indexOf('da50_')===0)){ const A=sk.c1,C2=sk.c2,mix=t=>[(A[0]+(C2[0]-A[0])*t)*.82,(A[1]+(C2[1]-A[1])*t)*.82,(A[2]+(C2[2]-A[2])*t)*.82];
+  PT=(c,x,y,z)=>{ if(c!==m&&c!==f&&c!==f2&&c!==br) return c; const t=skinT(fin,x,y,z,ZR); let q=mix(t); if(c===f2) q=sc(q,.8); else if(c===br) q=sc(q,.7); if((fin=='neon'||fin=='lightning'||fin=='ice'||fin=='diamond'||fin=='galaxy'||fin=='toxic'||fin=='fire'||fin.indexOf('da50_')===0)&&t>=.99) q=sc(q,1.55); return q; }; }
  const TXT=(c,x,y,z)=>{ if(!c||c[0]>1.2||c[1]>1.2||c[2]>1.2) return c; const h=Math.abs(Math.sin(Math.floor(x*240)*12.9898+Math.floor(y*220)*78.233+Math.floor(z*190)*37.719)*43758.5453)%1, band=.5+.5*Math.sin(z*210+y*73+x*39), wear=(h-.5)*.11+(band-.5)*.045, k=Math.max(.78,Math.min(1.18,.965+wear)); return [c[0]*k,c[1]*k,c[2]*k]; }, b=(x,y,z,hx,hy,hz,c)=>{if(PT&&(fpv||PREVIEW_SKIN)&&hz>.014&&(c===m||c===f||c===f2||c===br)){const n=Math.min(14,Math.ceil(hz/.0085)),sh=hz/n;if(BEV&&Math.min(hx,hy)>=.0045){bbx(o,M,[x,y,z],[hx,hy,hz],c,Math.min(.0032,Math.min(hx,hy)*.55),PT,n);return}for(let i=0;i<n;i++){const zz=z-hz+sh*(2*i+1);box(o,M,[x,y,zz],[hx,hy,sh],PT(c,x,y,zz),63&~(i>0?32:0)&~(i<n-1?16:0))}return}const cc_=PT?PT(c,x,y,z):(fpv?TXT(c,x,y,z):c);if(BEV&&(fpv||PREVIEW_SKIN)&&Math.min(hx,hy,hz)>=.0045&&Math.max(hx,hy,hz)>=.012){bbx(o,M,[x,y,z],[hx,hy,hz],cc_,Math.min(.0032,Math.min(hx,hy,hz)*.55));return}box(o,M,[x,y,z],[hx,hy,hz],cc_)}, cz=(x,y,z,r,hl,c,s)=>cyl(o,M,[x,y,z],r,hl,PT?PT(c,x,y,z):c,2,s||sg), cx=(x,y,z,r,hl,c)=>cyl(o,M,[x,y,z],r,hl,c,0,fpv?14:8), cy=(x,y,z,r,hl,c)=>cyl(o,M,[x,y,z],r,hl,c,1,fpv?14:8);
  const tg=(y,z,l)=>{b(0,y-.022,z,.004,.003,l,K);b(0,y-.011,z+l,.004,.012,.003,K);b(0,y-.008,z-l*.2,.003,.009,.003,R)};
  try{ const PD=PDET[id]; if(PD){ const [sy,sz,hl,hx,hy]=PD, sx=hx+.0005;
@@ -1216,6 +1216,13 @@ function gun(o,M,id,fpv){ /* V29: detaylı 3D silah modelleri + skin tüm silaha
    b(0,.008,-.28,.01,.016,.1,sc(m,.9));
    b(0,.052,-.015,.008,.012,.012,K); b(0,.056,TP+.02,.003,.008,.004,K); b(0,.058,-.04,.006,.003,.01,K);
    for(let i=0;i<4;i++){const y=-.03-i*.02;b(0,y,.012+i*.008,.017,.011,.026,f);if(D)b(.0176,y,.012+i*.008,.0006,.008,.018,sc(f,1.3));}
+   if(D){ cz(0,.021,TP+.06,.0035,.07,[.42,.43,.47]); cz(0,.021,TP+.045,.0065,.05,sc(m,.85));
+     b(0,.05,TP+.1,.003,.012,.005,[.02,.02,.02]); b(0,.0455,-.2,.013,.004,.155,sc(m,1.15)); b(0,.026,-.23,.013,.012,.02,sc(m,.9));
+     b(0,.068,-.012,.005,.007,.02,[.05,.05,.055]); b(0,.074,-.008,.004,.004,.014,sc(m,1.35));
+     b(0,.049,-.05,.013,.003,.007,K); b(0,.052,-.05,.004,.0015,.002,[.02,.02,.02]);
+     for(const sx of[-1,1]){ b(sx*.0163,.012,-.1,.0012,.014,.075,sc(m,.8)); b(sx*.0168,.024,-.06,.0012,.0012,.003,sc(m,1.4)); b(sx*.0168,.024,-.13,.0012,.0012,.003,sc(m,1.4)); b(sx*.0168,-.002,-.1,.0012,.0012,.003,sc(m,1.4)); }
+     cz(0,.016,-.155,.0285,.005,sc(m,1.25)); b(0,-.03,.09,.004,.004,.012,S);
+     b(.0176,-.05,.052,.0012,.004,.012,[.3,.2,.1]); b(-.0176,-.05,.052,.0012,.004,.012,[.3,.2,.1]); }
    tg(-.03,-.03,.04); b(0,-.016,-.02,.003,.008,.003,S); return }
   const rl=Q.rl||.2, hg=Q.hg||.12, zf=-.04-rl, zr=-.04+rl;
   const FRONT=Q.fz!=null?Q.fz:(zf-2*hg), bl=Math.max(.05,FRONT-TP);
@@ -1229,6 +1236,11 @@ function gun(o,M,id,fpv){ /* V29: detaylı 3D silah modelleri + skin tüm silaha
    if(Q.drum){ cy(0,-.09,-.02,.05,.045,sc(m,.9)); cy(0,-.136,-.02,.052,.004,K); } else b(0,-.07,-.01,.019,.04,.03,f2);
    b(0,-.062,zr-.07,.017,.04,.02,f2); tg(-.045,zr-.14,.04);
    b(0,-.005,zr+.12,.02,.04,.12,f); b(0,-.003,zr+.255,.022,.05,.012,K); b(0,.012,zr+.1,.018,.01,.1,f2);
+   if(D){ for(let i=0;i<5;i++)b(0,.037,zf-hg*.7-i*.05,.0285,.002,.016,sc(m,1.2));
+     for(const sx of[-1,1])for(let i=0;i<3;i++)b(sx*.0242,-.016,zf-hg*.55-i*.03,.001,.017,.007,sc(f2,.7));
+     b(0,0,(FRONT+TP)/2+.09,.02,.055,.014,K);
+     b(.006,.048,TP+.02,.002,.005,.004,[.02,.02,.02]); b(-.006,.048,TP+.02,.002,.005,.004,[.02,.02,.02]);
+     for(const sx of[-1,1])for(let i=0;i<4;i++)b(sx*.0205,-.01,zr+.13+i*.026,.001,.009,.01,[.42,.32,.16]); }
    return }
   if(mt=='lmg'){
    b(0,0,-.04,.03,.04,rl,m); b(0,.044,-.04,.022,.008,rl*.9,sc(m,.8));
@@ -6195,6 +6207,128 @@ document.addEventListener('click',function(e){
   try{SKIN_CATS.splice(0,SKIN_CATS.length,'SET KOLEKSİYONU','BIÇAKLAR')}catch(e){}
   try{SHOP_GRP='ALL';SHOP_SUB='ALL';SHOP_CAT='TÜMÜ';SHOP_N=24;_SSIG=''}catch(e){}
   window._SC=null;
+
+  /* DA50: 50 el yapimi desen koleksiyonu — mevcut id semasina dokunulmaz, sahiplikler korunur */
+  (function(){
+   const D50=(k,n,p,c1,c2,fin,r)=>({id:'DA50_'+k,w:-1,n:n,p:p,p0:p,c1:c1,c2:c2,r:r,cat:'YENİ DESENLER',collection:'DA50',set:0,finish:fin});
+   const DA50=[
+    D50('C01','ÇÖL KUMU (DESERT DUST)',250,[.72,.58,.38],[.42,.3,.17],'da50_dust','SIRADAN'),
+    D50('C02','ZEYTİN DALI (OLIVE DRAB)',280,[.3,.34,.17],[.12,.13,.07],'da50_olive','SIRADAN'),
+    D50('C03','GECE MATI (MIDNIGHT MATTE)',300,[.06,.06,.07],[.16,.16,.18],'da50_mid','SIRADAN'),
+    D50('C04','KENTSEL GRİ (URBAN SLATE)',320,[.44,.46,.5],[.15,.16,.18],'da50_urban','SIRADAN'),
+    D50('C05','ORMAN KAMU (FOREST CAMO)',350,[.26,.35,.18],[.13,.1,.06],'da50_forest','SIRADAN'),
+    D50('C06','KUTUP BEYAZI (ARCTIC CHALK)',380,[.84,.86,.87],[.5,.55,.58],'da50_arctic','SIRADAN'),
+    D50('C07','PASLI DEMİR (RUSTED IRON)',400,[.3,.31,.33],[.5,.24,.1],'da50_rust','SIRADAN'),
+    D50('C08','TOPRAK TONU (MUDDY EARTH)',420,[.15,.15,.16],[.4,.3,.17],'da50_mud','SIRADAN'),
+    D50('C09','DENİZCİ LACİVERTİ (NAVY STANDARD)',450,[.1,.14,.25],[.2,.25,.4],'da50_navy','SIRADAN'),
+    D50('C10','KUM FIRTINASI (SANDSTORM)',500,[.8,.7,.47],[.55,.44,.26],'da50_sand','SIRADAN'),
+    D50('I01','ŞANTİYE SARISI (HAZARD STRIPE)',600,[.9,.72,.06],[.05,.05,.05],'da50_hazard','ENDÜSTRİYEL'),
+    D50('I02','KARBON DOKUMA (CARBON WEAVE)',650,[.05,.055,.065],[.9,.92,.95],'da50_carbon','ENDÜSTRİYEL'),
+    D50('I03','TEKNİK ŞEMA (BLUEPRINT)',700,[.09,.22,.48],[.9,.95,1],'da50_blue','ENDÜSTRİYEL'),
+    D50('I04','FIRÇALANMIŞ ÇELİK (BRUSHED STEEL)',750,[.6,.63,.67],[.3,.32,.35],'da50_steel','ENDÜSTRİYEL'),
+    D50('I05','BAKIR DEVRE (COPPER CIRCUIT)',800,[.1,.1,.11],[.78,.45,.2],'da50_copper','ENDÜSTRİYEL'),
+    D50('I06','SANAYİ TURUNCUSU (SAFETY ORANGE)',850,[.13,.13,.14],[.98,.4,.06],'da50_orange','ENDÜSTRİYEL'),
+    D50('I07','PERÇİNLİ ZIRH (RIVETED ARMOR)',900,[.3,.32,.36],[.55,.58,.63],'da50_rivet','ENDÜSTRİYEL'),
+    D50('I08','GRAFİT PETEK (GRAPHITE HEX)',900,[.13,.14,.16],[.5,.53,.58],'da50_hex','ENDÜSTRİYEL'),
+    D50('I09','ATÖLYE MAVİSİ (WORKSHOP COBALT)',950,[.13,.26,.58],[.42,.44,.47],'da50_cobalt','ENDÜSTRİYEL'),
+    D50('I10','KROM HİDROLİK (CHROME PISTON)',1000,[.17,.18,.2],[.95,.96,.98],'da50_chrome','ENDÜSTRİYEL'),
+    D50('R01','KIZIL ŞİMŞEK (CRIMSON BOLT)',1200,[.05,.05,.06],[1,.09,.13],'da50_crimson','NADİR'),
+    D50('R02','NEON SİBER (CYBER PULSE)',1300,[.13,.06,.22],[.1,.98,.98],'da50_pulse','NADİR'),
+    D50('R03','ZEHİRLİ SARMAŞIK (VENOM VINE)',1400,[.04,.14,.05],[.12,.88,.3],'da50_vine','NADİR'),
+    D50('R04','BUZUL KIRIĞI (GLACIER SHARD)',1400,[.26,.52,.88],[.88,.97,1],'da50_glacier','NADİR'),
+    D50('R05','ALTIN ORAN (GOLDEN RATIO)',1500,[.07,.07,.08],[.95,.76,.22],'da50_goldr','NADİR'),
+    D50('R06','GÜN BATIMI (SUNSET FADE)',1600,[.98,.48,.12],[.62,.16,.62],'da50_sunset','NADİR'),
+    D50('R07','KÖPEKBALIĞI DİŞİ (SHARK BITE)',1700,[.36,.39,.43],[.92,.94,.96],'da50_shark','NADİR'),
+    D50('R08','MAGMA ÇATLAĞI (MAGMA CRACK)',1800,[.09,.08,.08],[1,.36,.06],'da50_magma','NADİR'),
+    D50('R09','ASİT YAĞMURU (ACID RAIN)',1900,[.1,.12,.1],[.68,1,.16],'da50_acid','NADİR'),
+    D50('R10','SAMURAY MÜREKKESİ (SAMURAI INK)',2000,[.86,.87,.89],[.06,.06,.07],'da50_samurai','NADİR'),
+    D50('E01','EJDERHA NEFESİ (DRAGON\'S BREATH)',3500,[.5,.06,.07],[.97,.77,.2],'da50_dragon','DESTANSI'),
+    D50('E02','KARANLIK MADDE (DARK MATTER)',3700,[.06,.04,.11],[.85,.65,1],'da50_void','DESTANSI'),
+    D50('E03','FİRAVUN LANETİ (PHARAOH\'S CURSE)',3900,[.68,.55,.34],[.97,.8,.26],'da50_pharaoh','DESTANSI'),
+    D50('E04','SİBER SAMURAY (CYBER RONIN)',4100,[.08,.09,.13],[1,.16,.78],'da50_ronin','DESTANSI'),
+    D50('E05','BİYOLOJİK TEHLİKE (BIOHAZARD CORE)',4200,[.1,.12,.1],[.32,1,.22],'da50_bio','DESTANSI'),
+    D50('E06','KRALİYET YAKUTU (ROYAL RUBY)',4400,[.72,.05,.13],[.87,.89,.94],'da50_ruby','DESTANSI'),
+    D50('E07','GÖLGE SUİKASTÇISI (SHADOW ASSASSIN)',4600,[.06,.06,.09],[.63,.22,1],'da50_shadow','DESTANSI'),
+    D50('E08','MEKANİK SAAT (CLOCKWORK)',4700,[.16,.13,.08],[.93,.72,.26],'da50_clock','DESTANSI'),
+    D50('E09','KUZEY IŞIKLARI (AURORA BOREALIS)',4800,[.06,.62,.46],[.38,.26,.88],'da50_aurora','DESTANSI'),
+    D50('E10','VALKYRİE KANADI (VALKYRIE WING)',5000,[.9,.9,.92],[.92,.77,.32],'da50_valk','DESTANSI'),
+    D50('L01','GÜNEŞ TANRISI (SOLAR FLARE)',15000,[.96,.86,.52],[1,.56,.1],'da50_solar','EFSANE'),
+    D50('L02','HİÇLİK YÜRÜYENİ (VOIDWALKER)',15500,[.04,.03,.07],[.72,.32,1],'da50_voidw','EFSANE'),
+    D50('L03','İMPARATORUN TACI (EMPEROR\'S RELIC)',16000,[.94,.91,.82],[.86,.72,.3],'da50_emperor','EFSANE'),
+    D50('L04','PLAZMA ÇEKİRDEĞİ (PLASMA OVERDRIVE)',16500,[.78,.87,1],[.22,.58,1],'da50_plasma','EFSANE'),
+    D50('L05','ANKA KUŞU (PHOENIX REBIRTH)',17000,[.78,.13,.05],[.99,.72,.13],'da50_phoenix','EFSANE'),
+    D50('L06','KOZMİK EJDER (COSMIC LEVIATHAN)',17500,[.13,.11,.32],[.22,.72,1],'da50_cosmic','EFSANE'),
+    D50('L07','ZAMAN BÜKÜCÜ (CHRONOS)',18000,[.32,.24,.13],[.92,.77,.32],'da50_chronos','EFSANE'),
+    D50('L08','MUTLAK SIFIR (ABSOLUTE ZERO)',18500,[.56,.76,.9],[.88,.98,1],'da50_zero','EFSANE'),
+    D50('L09','KIYAMET GETİREN (APOCALYPSE)',19000,[.06,.05,.06],[1,.32,.06],'da50_apoc','EFSANE'),
+    D50('L10','YILDIZ IŞIĞI (STARLIGHT CELESTIAL)',20000,[.96,.94,.91],[.88,.74,.97],'da50_star','EFSANE')
+   ];
+   for(const s of DA50){ if(!SKIN_CATALOG.some(x=>x.id===s.id)) SKIN_CATALOG.push(s); SKIN_FIN[s.id]=s.finish; if(!SKIN_FIN[s.id+'_AK'])SKIN_FIN[s.id+'_AK']=s.finish; }
+   const keep=(oldOwned||[]).filter(id=>typeof id==='string'&&id.indexOf('DA50_')===0&&DA50.some(s=>s.id===id));
+   for(const id of keep) if(!OWNED_SKINS.includes(id)) OWNED_SKINS.push(id);
+   for(const wid in oldEquipped){ const oid=oldEquipped[wid]; if(typeof oid==='string'&&oid.indexOf('DA50_')===0&&keep.includes(oid)) EQUIPPED_SKINS[wid]=oid; }
+   if(typeof weaponImgHTML==='function'&&!window._da50Img){ window._da50Img=1; const _wi=weaponImgHTML;
+    weaponImgHTML=function(s,v){ if(s&&s.w===-1&&String(s.id).indexOf('DA50_')===0&&String(s.id).indexOf('_AK')<0){ return _wi(Object.assign({},s,{id:s.id+'_AK',w:3}),v); } return _wi(s,v); }; }
+   if(!window._da50Fin&&typeof skinT==='function'){ window._da50Fin=1; const _base=skinT;
+    const fr=v=>v-Math.floor(v), cl=v=>Math.max(0,Math.min(1,v));
+    const hs=(a,b,c)=>{const v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-Math.floor(v)};
+    const nz=(x,y,z,sc2)=>{const X=x*sc2,Y=y*sc2,Z=z*sc2,xi=Math.floor(X),yi=Math.floor(Y),zi=Math.floor(Z),fx=X-xi,fy=Y-yi,fz=Z-zi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),sz2=fz*fz*(3-2*fz),h=(a2,b2,c3)=>hs(xi+a2,yi+b2,zi+c3);
+     return cl(((h(0,0,0)*(1-sx)+h(1,0,0)*sx)*(1-sy)+(h(0,1,0)*(1-sx)+h(1,1,0)*sx)*sy)*(1-sz2)+((h(0,0,1)*(1-sx)+h(1,0,1)*sx)*(1-sy)+(h(0,1,1)*(1-sx)+h(1,1,1)*sx)*sy)*sz2)};
+    const st=(u,w)=>Math.abs(fr(u)-.5)<w?1:0;
+    skinT=function(fin,x,y,z,ZR){ switch(fin){
+     case 'da50_dust': return cl(.42+.3*nz(x,y,z,6)+.05*Math.sin(z*40));
+     case 'da50_olive': return (nz(x,y,z,9)>.62?.6:.14)+.05*nz(x+3.1,y+1.7,z+2.3,23);
+     case 'da50_mid': return .1+.07*nz(x,y,z,11);
+     case 'da50_urban': return (z<-.35?.75:.16)+.12*nz(x,y,z,8);
+     case 'da50_forest': return (nz(x,y,z,5)>.64?.85:(nz(x+.7,y+.3,z+.5,11)>.68?.5:.1));
+     case 'da50_arctic': return cl(.16+.12*nz(x,y,z,9)+(y<-.04?.38:0));
+     case 'da50_rust': { const n=nz(x,y,z,7); return n>.7?.78+.15*hs(Math.floor(x*40),Math.floor(y*40),Math.floor(z*40)):.2+.1*n; }
+     case 'da50_mud': return (z<-.3?.78:.14)+.08*nz(x,y,z,7);
+     case 'da50_navy': return cl(.2+.07*nz(x,y,z,10)+.08*st(z*55,.04));
+     case 'da50_sand': return cl(.78*st(z*38,.09)+.08*nz(x,y,z,8));
+     case 'da50_hazard': { const g=(z>-.15||y<-.05),u=(x+y+z)*46; return g?(fr(u)<.5?.9:.05):.25+.05*nz(x,y,z,9); }
+     case 'da50_carbon': { const a=fr(x*116+y*37+z*18),b2=fr(x*37-y*116+z*22); return z<ZR[1]+.07?.92:((a<.19||b2<.19)?.9:.14); }
+     case 'da50_blue': { const g=st(x*160,.03)||st(z*160,.03)||st(x*40,.012)||st(z*40,.012); return g?.92:(hs(Math.floor(x*20),Math.floor(y*20),Math.floor(z*20))>.965?.9:.14); }
+     case 'da50_steel': return cl(.32+.3*hs(3.1,fr(y*280+z*9),7.7)+.06*nz(x,y,z,20));
+     case 'da50_copper': return (st(x*120+z*30,.02)||st(z*130,.016)||st(y*130+z*20,.016))?.92:.07+.04*nz(x,y,z,15);
+     case 'da50_orange': { if(y<-.02&&z>-.25&&z<.15) return .85; return hs(Math.floor(x*16),Math.floor(y*16),Math.floor(z*16))>.97?.55:.1+.06*nz(x,y,z,9); }
+     case 'da50_rivet': { const e=st(x*110,.022)||st(z*110,.022); if(e) return .88; const dx=fr(x*55)-.5,dz=fr(z*55)-.5; return dx*dx+dz*dz<.0022?.45:.2+.06*nz(x,y,z,6); }
+     case 'da50_hex': { const u=x*88+Math.cos(z*52)*.4,v=z*88+y*22; if(Math.abs(fr(u)-.5)<.055||Math.abs(fr(v)-.5)<.055) return .85; return hs(x*37,y*39,z*44)>.9?.9:.1+.08*nz(x,y,z,7); }
+     case 'da50_cobalt': return (y<-.02?.72:.18+.09*nz(x,y,z,8));
+     case 'da50_chrome': return st(z*26,.2)?.92:.14+.06*nz(x,y,z,12);
+     case 'da50_crimson': return Math.abs(Math.sin(z*22+Math.sin(y*30)*2.5))>.9?.99:.05+.05*nz(x,y,z,10);
+     case 'da50_pulse': return (st(fr(x*40+y*10+z*55),.02)||st(z*70,.012))?.99:.06+.05*nz(x,y,z,12);
+     case 'da50_vine': { const w=Math.sin(x*55+z*33+Math.sin(y*40)*2)*.5+.5; return w>.76?.95:.08+.1*nz(x,y,z,10); }
+     case 'da50_glacier': return Math.abs(Math.sin(z*120+Math.sin(x*60+y*20)*3))>.9?.99:.22+.2*nz(x,y,z,9);
+     case 'da50_goldr': return st(Math.sqrt(x*x+y*y)*90+Math.sin(z*14)*.8,.018)?.95:.06+.04*nz(x,y,z,14);
+     case 'da50_sunset': return cl((z+1)/1.2+.03*Math.sin(z*30));
+     case 'da50_shark': { const zi=z-ZR[1]; if(zi<.2) return (st(zi*55+Math.abs(x)*50,.3)?.95:.3); return .3+.1*nz(x,y,z,8); }
+     case 'da50_magma': return Math.abs(Math.sin(z*50+Math.sin(x*35)*3)+Math.sin(y*45))>1.5?.99:.1+.08*nz(x,y,z,8);
+     case 'da50_acid': { const n=nz(x,y,z,13); return n>.72?.99:.08+.06*n; }
+     case 'da50_samurai': return Math.abs(Math.sin(z*18+Math.sin(x*25+y*20)*3))>.78?.88:.1+.04*nz(x,y,z,9);
+     case 'da50_dragon': { const v=fr(z*90+Math.sin(x*90)*.35); if(v<.14) return .99; return .28+.5*hs(Math.floor(x*90),2.2,Math.floor(z*90)); }
+     case 'da50_void': return hs(x*160,y*160,z*160)>.985?.99:.04+.05*nz(x,y,z,6)+.05*cl(Math.sin(z*20+x*15));
+     case 'da50_pharaoh': { if(st(z*22,.05)) return .99; return hs(Math.floor(x*80),3.7,Math.floor(z*80))>.8?.6:.18+.1*nz(x,y,z,6); }
+     case 'da50_ronin': { if(st(x*95,.02)||st(z*95,.02)) return .99; return hs(Math.floor(x*30),8.2,Math.floor(z*30))>.93?.55:.08+.05*nz(x,y,z,10); }
+     case 'da50_bio': return (Math.abs(x)<.013&&z>-.45&&z<-.05)?.99:.14+.09*nz(x,y,z,9);
+     case 'da50_ruby': { if(st(z*150,.008)||st(x*150,.008)) return .06; const f=Math.abs(Math.sin(x*110)*Math.sin(z*110)*Math.sin(y*110)); return f>.72?.85:.3+.2*nz(x,y,z,7); }
+     case 'da50_shadow': return Math.abs(Math.sin(x*50+z*38)+Math.sin(y*60+z*22))>1.65?.99:.06+.06*nz(x,y,z,9);
+     case 'da50_clock': { if(st(z*20,.07)) return (Math.abs(fr(Math.abs(Math.atan2(y,x))*1.91)-.5)<.25?.95:.5); return .18+.1*nz(x,y,z,6); }
+     case 'da50_aurora': { const w=cl(.5+.5*Math.sin(z*20+Math.sin(x*30)*1.5+Math.sin(y*25)*1.2)); return w>.88?.99:w*.85; }
+     case 'da50_valk': { const n=nz(x,y,z,16); return Math.abs(Math.sin(z*70+n*6))>.88?.99:.14+.06*n; }
+     case 'da50_solar': { const d=Math.abs(z-ZR[1]); if(d<.05) return .99; const rays=st(Math.atan2(x,y)*2.865+3.14,.05); return cl(1.02-d*2.2+.22*rays); }
+     case 'da50_voidw': { const f=Math.abs(Math.sin(x*80+z*50)+Math.sin(y*70-z*30)); if(f>1.7) return .99; return hs(Math.floor(x*40),5.1,Math.floor(z*40))>.9?.5:.03+.03*nz(x,y,z,7); }
+     case 'da50_emperor': { const eng=st(z*140,.01)||st(x*140,.01); if(eng) return .9; return hs(Math.floor(x*30),9.4,Math.floor(z*30))>.965?.45:.12+.06*nz(x,y,z,8); }
+     case 'da50_plasma': { const a=Math.abs(Math.sin(z*90+x*40)+Math.sin(y*80-z*60)); if(a>1.7) return .99; return st(z*110,.015)?.15:.28+.12*nz(x,y,z,7); }
+     case 'da50_phoenix': { const d=Math.abs(z-ZR[1]); if(d<.12) return .99; const v=fr(z*60+Math.sin(x*50)*.4); return Math.abs(v-.5)<.2?.85:.15+.08*nz(x,y,z,8); }
+     case 'da50_cosmic': { const v=fr(z*85+Math.sin(x*85)*.3); if(v<.1) return .99; return .18+.5*hs(Math.floor(x*85),2.2,Math.floor(z*85)); }
+     case 'da50_chronos': { const rn=hs(Math.floor(x*36),6.6,Math.floor(z*36)); if(rn>.94) return .99; if(st(z*18,.06)) return (st(Math.sqrt(x*x+y*y)*80,.02)?.9:.35); return .2+.1*nz(x,y,z,7); }
+     case 'da50_zero': { if(st(z*46,.012)) return .99; const c=Math.abs(Math.sin(z*100+Math.sin(x*50)*3)); return c>.88?.99:.18+.3*nz(x,y,z,18); }
+     case 'da50_apoc': { const c=Math.abs(Math.sin(z*60+Math.sin(x*45)*3)+Math.sin(y*50)); if(c>1.55) return .99; return hs(Math.floor(x*30),4.4,Math.floor(z*30))>.85?.22:.05+.04*nz(x,y,z,6); }
+     case 'da50_star': { const s2=hs(x*200,y*200,z*200); if(s2>.985) return .99; return cl(.45+.4*Math.sin(z*40+x*20+y*25)); }
+    } return _base.apply(this,arguments); };
+   }
+  })();
 
   const keyDaily='da_daily_skin_market_400_v2';
   let offers=[],setOffer=null,activeRarity='TÜMÜ';
