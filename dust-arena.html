@@ -1580,7 +1580,7 @@ function man(o,b){const _walkPh=TT*8.5+b.id*1.7, _isWalk=b.mv&&b.hp>0, _legL=_is
  const _ld=(b.x-P.x)*(b.x-P.x)+(b.y-P.y)*(b.y-P.y), HIGH=SG>=6&&_ld<64, MID=SG>=6&&_ld<420;
  const LB=(m,y,r,h,col)=>HIGH?cyl(o,m,[0,y,0],r*1.04,h,col,1,10):MID?cyl(o,m,[0,y,0],r*1.04,h,col,1,7):box(o,m,[0,y,0],[r,h,r],col);
  // V22: GELİŞTİRİLMİŞ BACAKLAR - iki parçalı, diz bükülmeli, ayak kalkmalı, yürüme döngüsü
- const _legData=[{z:-.11, sw:_legL, knee:Math.max(0, Math.sin(_walkPh+0.6))*0.5}, {z:.11, sw:_legR, knee:Math.max(0, Math.sin(_walkPh+Math.PI+0.6))*0.5}];
+ const _legData=[{z:-.11, sw:_legL, knee:_isWalk?Math.max(0, Math.sin(_walkPh+0.6))*0.5:0}, {z:.11, sw:_legR, knee:_isWalk?Math.max(0, Math.sin(_walkPh+Math.PI+0.6))*0.5:0}];
  for(const _ld of _legData){ const _m=L(_ld.z, _ld.sw); const _knee=_ld.knee;
   // üst bacak - kalça + uyluk
   LB(_m,-.18,.11,.22,lc); LB(_m,-.05,.12,.08,bc);
@@ -1590,7 +1590,7 @@ function man(o,b){const _walkPh=TT*8.5+b.id*1.7, _isWalk=b.mv&&b.hp>0, _legL=_is
   const _shinM=mul(_m, mul(tr(0,-.38, -_knee*0.08), rX(_knee*0.6)));
   LB(_shinM,-.14,.09,.18,lc); LB(_shinM,-.28,.085,.08,[.07,.07,.07]);
   // ayak + bot - ayak kaldırma, parmak ucu
-  const _lift=Math.max(0, Math.sin(_walkPh + (_ld.z<0?0:Math.PI)))*0.05;
+  const _lift=_isWalk?Math.max(0, Math.sin(_walkPh + (_ld.z<0?0:Math.PI)))*0.05:0;
   box(o,_m,[.04,-.82+_lift,0.02],[.14,.05,.10],bk); box(o,_m,[.09,-.82+_lift,0.02],[.06,.04,.10],[.02,.02,.02]);
   if(HIGH){ box(o,_m,[.06,-.84+_lift,0],[.15,.02,.11],[.02,.02,.02]); box(o,_m,[0,-.55,0.07],[.10,.04,.02],[.15,.15,.12]); box(o,_m,[0,-.2,_ld.z<0?-.115:.115],[.065,.075,.02],sc2(lc,.78)); box(o,_m,[0,-.14,_ld.z<0?-.12:.12],[.068,.012,.022],sc2(lc,.6)); box(o,_m,[.01,-.06,0],[.122,.015,.122],[.03,.03,.03]); for(let _q=0;_q<3;_q++) box(o,_m,[.145,-.795+_lift,-.04+_q*.04],[.006,.006,.03],[.3,.28,.24]); }
  }
