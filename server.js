@@ -81,7 +81,8 @@ function validData(d) {
 
 
 /* ---------------- sunucu kontrollü kasa sistemi ----------------
-   Ödüller yalnızca kozmetiktir, her ödül hesap başına bir kez verilir.
+   Ödüller yalnızca kozmetiktir ve tekrarlanabilir; kasa açımında limit yoktur,
+   aynı desen tekrar çıkabilir (istemci 'ZATEN SENDEYDİ' etiketiyle gösterir).
    Ödülün mağaza değeri hiçbir koşulda açılan kasanın fiyatını aşamaz.
 */
 const CASE_SAVE_KEY = 'csc_classic_v2_settings';
@@ -316,12 +317,12 @@ async function handleAccount(ws, c, m, ip) {
 
     const owned = Array.isArray(settings.OWNED_SKINS) ? settings.OWNED_SKINS.filter(x => typeof x === 'string') : [];
     const claims = Array.isArray(account.caseClaims) ? account.caseClaims.filter(x => typeof x === 'string') : [];
-    const available = crate.rewards.filter(id => CASE_REWARD_INFO[id] && CASE_REWARD_INFO[id].value <= crate.price && !owned.includes(id) && !claims.includes(id));
-    if (!available.length) return reply(ws, rid, { ok: false, msg: 'Bu kasadaki tüm ödüllere zaten sahipsin. Tekrar açarak COIN harcayamazsın.' });
+    // Limit yok: tüm ödüller her açılışta geçerli; zaten sahip olunan desen de çıkabilir.
+    const available = crate.rewards.filter(id => CASE_REWARD_INFO[id] && CASE_REWARD_INFO[id].value <= crate.price);
 
     let rewardId = null;
     if (crateId === RARE_DROP_CRATE && Math.random() < RARE_DROP_CHANCE) {
-      const rareAvail = RARE_DROPS.filter(d => { const info = CASE_REWARD_INFO[d.id]; return info && info.value <= crate.price && !owned.includes(d.id) && !claims.includes(d.id); });
+      const rareAvail = RARE_DROPS.filter(d => { const info = CASE_REWARD_INFO[d.id]; return info && info.value <= crate.price; });
       if (rareAvail.length) {
         const tot = rareAvail.reduce((a, d) => a + d.w, 0); let t = Math.random() * tot;
         rewardId = rareAvail[rareAvail.length - 1].id;
