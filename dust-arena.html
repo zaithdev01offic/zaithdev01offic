@@ -1263,20 +1263,20 @@ function gun(o,M,id,fpv){ /* V29: detaylı 3D silah modelleri + skin tüm silaha
   if(D)for(let i=0;i<4;i++){b(.0275,.0,zf-.03-i*(hg*.45),.0008,.01,.016,K);b(-.0275,.0,zf-.03-i*(hg*.45),.0008,.01,.016,K);}
   cz(0,.012,(FRONT+TP)/2,.0105,(FRONT-TP)/2,br);
   if(Q.gas) cz(0,.034,zf-hg,.007,hg,sc(br,.9));
-  b(0,.04,FRONT-.012,.004,.018,.004,K);
+  b(0,.04,FRONT-.012,.004,.018,.004,K); if(D){ cz(0,.012,TP-.001,.011,.003,sc2(br,1.25),10); b(0,.052,FRONT-.012,.006,.004,.004,sc2(m,.7)); }
   if(Q.mz=='sup') cz(0,.012,TP+.0,.019,.12,K); else if(Q.mz=='brake'){cz(0,.012,TP-.012,.016,.035,K); if(D){b(.017,.012,TP-.01,.0008,.01,.012,[.02,.02,.02]);b(-.017,.012,TP-.01,.0008,.01,.012,[.02,.02,.02]);}} else if(Q.mz=='flash'){cz(0,.012,TP-.01,.014,.03,K); if(D)for(let i=0;i<3;i++)b(0,.012,TP-.01+(i-1)*.02,.0165,.0165,.002,sc(K,1.5));} else cz(0,.012,TP-.006,.0125,.012,K);
   b(0,.05,zf+.07,.01,.008,.008,K);
   if(Q.opt=='dot'){ b(0,.062,-.04,.02,.006,.07,K); b(0,.08,-.07,.018,.016,.05,K); b(0,.08,-.121,.015,.014,.002,GL); b(0,.07,.0,.015,.01,.01,K); }
   else if(Q.opt=='scope'){ cz(0,.08,-.04,.019,.12,K); cz(0,.08,-.16,.026,.03,K); cz(0,.08,.08,.022,.03,K); cz(0,.08,-.19,.022,.002,GL,sg); }
-  if(mag=='curve'){ for(let i=0;i<4;i++)b(0,-.06-i*.024,-.01+i*.013,.02,.014,.026,K); }
+  if(mag=='curve'){ for(let i=0;i<4;i++)b(0,-.06-i*.024,-.01+i*.013,.02,.014,.026,K); b(0,-.168,.028,.022,.006,.029,sc2(K,1.4)); if(D){ for(let i=0;i<3;i++) b(0,-.072-i*.024,-.01+i*.013,.021,.002,.028,sc2(K,1.5)); } }
   else if(mag=='long'){ b(0,-.1,-.03,.014,.07,.022,K); for(let i=0;i<2;i++)b(0,-.17-i*.02,-.03-i*.003,.015,.012,.023,K); }
-  else if(mag=='angled'){ for(let i=0;i<4;i++)b(0,-.06-i*.022,-.02+i*.01,.017,.013,.024,K); }
+  else if(mag=='angled'){ for(let i=0;i<4;i++)b(0,-.06-i*.022,-.02+i*.01,.017,.013,.024,K); b(0,-.152,-.013,.019,.006,.027,sc2(K,1.4)); if(D){ for(let i=0;i<3;i++) b(0,-.07-i*.024,-.02+i*.01,.018,.002,.026,sc2(K,1.5)); } }
   else if(mag=='short'){ b(0,-.075,-.02,.015,.045,.022,K); }
   else { b(0,-.085,-.02,.02,.06,.03,K); b(0,-.15,-.02,.022,.008,.032,sc(K,1.4)); }
   b(0,-.062,zr-.1,.017,.04,.02,f2); b(0,-.1,zr-.095,.019,.006,.022,K); tg(-.045,zr-.18,.04); b(0,-.032,zr-.22,.003,.009,.003,S);
-  if(Q.st=='fold'){ b(.012,.004,zr+.1,.006,.012,.1,K); b(-.012,.004,zr+.1,.006,.012,.1,K); b(0,-.005,zr+.205,.022,.04,.008,K); }
-  else if(Q.st=='skel'){ b(0,.015,zr+.12,.014,.012,.12,f); b(0,-.04,zr+.12,.014,.012,.12,f); b(0,-.01,zr+.25,.016,.05,.01,K); }
-  else { b(0,-.002,zr+.12,.02,.04,.12,f); b(0,.0,zr+.10,.018,.014,.1,f2); b(0,-.003,zr+.25,.022,.05,.012,K); }
+  if(Q.st=='fold'){ b(.012,.004,zr+.1,.006,.012,.1,K); b(-.012,.004,zr+.1,.006,.012,.1,K); b(0,-.005,zr+.205,.022,.04,.008,K); b(0,-.007,zr+.212,.024,.005,.01,sc2(K,1.3)); if(D){ cz(.014,.004,zr+.16,.008,.005,sc2(K,1.1),8); } }
+  else if(Q.st=='skel'){ b(0,.015,zr+.12,.014,.012,.12,f); b(0,-.04,zr+.12,.014,.012,.12,f); b(0,-.01,zr+.25,.016,.05,.01,K); b(0,.03,zr+.13,.013,.006,.075,f2); b(0,-.045,zr+.24,.018,.005,.011,[.06,.06,.065]); }
+  else { b(0,-.002,zr+.12,.02,.04,.12,f); b(0,.0,zr+.10,.018,.014,.1,f2); b(0,-.003,zr+.25,.022,.05,.012,K); b(0,-.005,zr+.245,.024,.006,.012,[.06,.06,.065]); b(0,.032,zr+.14,.018,.012,.09,f2); b(0,.045,zr+.16,.016,.005,.07,sc2(f,1.15)); if(D){ b(.021,-.01,zr+.1,.002,.012,.004,K); b(-.021,-.01,zr+.1,.002,.012,.004,K); cz(0,-.012,zr+.06,.005,.004,K,8); } }
   return }
 
  if(id==0&&sk&&sk.k=='karambit'){
@@ -1572,7 +1572,7 @@ function ikArm(o,S,T,pole,bc,vs,HIGH,G,left){const A=.31,B=.3;let d=[T[0]-S[0],T
  cyl(o,u.M,[0,0,0],.07,u.L/2+.02,bc,1,HIGH?10:7); if(HIGH){cyl(o,u.M,[0,u.L/2-.06,0],.08,.06,vs,1,10);cyl(o,u.M,[0,-u.L/2+.02,0],.075,.025,sc2(bc,.75),1,10)}
  cyl(o,f.M,[0,0,0],.06,f.L/2,bc,1,HIGH?10:7); cyl(o,f.M,[0,-f.L/2+.03,0],.065,.03,[.05,.05,.055],1,HIGH?10:7);
  const W=mul(f.M,tr(0,-f.L/2-.045,0)); box(o,W,[0,0,0],[.05,.05,.045],gl);
- if(HIGH){ box(o,W,[0,.0,.048],[.04,.035,.006],gk); for(let i=0;i<4;i++) box(o,W,[-.034+i*.023,-.058,-.012],[.01,.022,.03],gl); box(o,W,[.05,-.01,-.02],[.012,.03,.012],gl); box(o,W,[0,.042,0],[.052,.008,.047],[.08,.08,.08]); }
+ if(HIGH){ box(o,W,[0,.0,.048],[.04,.035,.006],gk); for(let i=0;i<4;i++) box(o,W,[-.034+i*.023,-.058,-.012],[.01,.022,.03],gl); box(o,W,[.05,-.01,-.02],[.012,.03,.012],gl); box(o,W,[0,.042,0],[.052,.008,.047],[.08,.08,.08]); if(left){ box(o,W,[0,.062,.002],[.055,.007,.052],[.05,.05,.055]); box(o,W,[0,.075,.002],[.056,.005,.053],[.82,.84,.88]); box(o,W,[0,.071,.002],[.058,.002,.054],[.03,.03,.035]); } }
 }
 function man(o,b){const _walkPh=TT*8.5+b.id*1.7, _isWalk=b.mv&&b.hp>0, _legL=_isWalk?Math.sin(_walkPh)*0.62:0, _legR=_isWalk?Math.sin(_walkPh+Math.PI)*0.62:0, _armL=_isWalk?Math.sin(_walkPh+Math.PI)*0.42:0, _armR=_isWalk?Math.sin(_walkPh)*0.42:0, _bob=_isWalk?Math.abs(Math.cos(_walkPh))*0.045:0, _hip=_isWalk?Math.sin(_walkPh)*0.06:0, _shoulder=_isWalk?Math.sin(_walkPh+Math.PI)*0.04:0, w=_legL, _botPlant=(b.hp>0&&b.pl&&b.tg==null&&Math.hypot(b.x-22,b.y-22)>8)?Math.sin(TT*4)*.1:0,T2=b.team=='T';let M=mul(tr(b.x,0,b.y),rY(-b.fa));if(b.hp<=0)M=mul(M,rZ(Math.min(1,b.dt||0)*1.5));
  const _cid=(b.character!=null)?b.character:(b===TPM?(T2?KT:KC):botChar(b.team,b.id|0)),k2=T2?SKT[_cid]:SKC[_cid],bc=k2.b,lc=k2.l,vs=k2.v,bk=[.05,.05,.05],hd=T2?k2.h:SK,L=(z,s)=>mul(M,mul(tr(0,.85,z),rZ(s)));
@@ -1603,11 +1603,11 @@ function man(o,b){const _walkPh=TT*8.5+b.id*1.7, _isWalk=b.mv&&b.hp>0, _legL=_is
  if(HIGH){for(const z of[-.12,0,.12])box(o,M,[.16,1.3,z],[.03,.05,.04],bk);box(o,M,[0,1.28,.17],[.08,.06,.02],[.06,.05,.04]);box(o,M,[0,1.28,-.17],[.08,.06,.02],[.06,.05,.04]);box(o,M,[0,1.45,.16],[.1,.08,.02],bc);box(o,M,[0,1.45,-.16],[.1,.08,.02],bc)}
  if(MID){box(o,M,[0,1.18,.18],[.1,.12,.02],vs);box(o,M,[0,1.18,-.18],[.1,.12,.02],vs)}
  // Omuz + sırt çantası + telsiz
- box(o,M,[-.17+_shoulder*0.4,1.38+_bob,0],[.075,.17,.16],vs); box(o,M,[.17-_shoulder*0.4,1.38+_bob,0],[.075,.17,.16],vs); box(o,M,[0,1.52+_bob,0],[.16,.05,.20],[.05,.05,.05]); // omuz pedleri + yakaif(HIGH){box(o,M,[0,1.54,.25],[.07,.035,.07],vs);box(o,M,[0,1.54,-.25],[.07,.035,.07],vs);box(o,M,[-.16,1.32,0],[.04,.12,.08],[.06,.05,.04]);box(o,M,[-.16,1.52,0],[.015,.09,.015],[.02,.02,.02])}
+ box(o,M,[-.17+_shoulder*0.4,1.38+_bob,0],[.075,.17,.16],vs); box(o,M,[.17-_shoulder*0.4,1.38+_bob,0],[.075,.17,.16],vs); box(o,M,[0,1.52+_bob,0],[.16,.05,.20],[.05,.05,.05]); /* omuz pedleri + yaka */ if(HIGH){box(o,M,[0,1.54,.25],[.07,.035,.07],vs);box(o,M,[0,1.54,-.25],[.07,.035,.07],vs);box(o,M,[-.16,1.32,0],[.04,.12,.08],[.06,.05,.04]);box(o,M,[-.16,1.52,0],[.015,.09,.015],[.02,.02,.02]);/* V30: MOLLE webbing + plaka göğüslük + hidro hortum + takım yaması */box(o,M,[0,1.245,.196],[.105,.007,.005],sc2(vs,1.4));box(o,M,[0,1.175,.196],[.105,.007,.005],sc2(vs,1.4));box(o,M,[0,1.105,.196],[.105,.007,.005],sc2(vs,1.4));box(o,M,[0,1.225,-.196],[.105,.007,.005],sc2(vs,1.25));box(o,M,[0,1.135,-.196],[.105,.007,.005],sc2(vs,1.25));box(o,M,[.115,1.325,.2],[.05,.08,.03],sc2(vs,1.12));box(o,M,[.115,1.225,.2],[.05,.08,.03],sc2(vs,1.06));box(o,M,[-.115,1.325,.2],[.05,.08,.03],sc2(vs,1.12));box(o,M,[-.152,1.43,0],[.014,.032,.09],T2?[.55,.12,.08]:[.15,.3,.65]);box(o,M,[.152,1.35,0],[.014,.05,.045],[.08,.08,.09]);box(o,M,[-.06,1.52,.185],[.01,.01,.012],[.06,.07,.06]);box(o,M,[-.075,1.45,.185],[.01,.045,.012],[.06,.07,.06]);box(o,M,[-.06,1.385,.185],[.01,.01,.012],[.06,.07,.06]);box(o,M,[.13,1.32,.2],[.042,.07,.024],[.09,.1,.09]);box(o,M,[.13,1.24,.2],[.042,.07,.024],[.1,.09,.06])}else if(MID){box(o,M,[0,1.2,.19],[.1,.007,.005],sc2(vs,1.35));box(o,M,[.115,1.28,.19],[.046,.075,.026],sc2(vs,1.1))}
 
  // V29: YENİ KAFA/YÜZ TASARIMI - karaktere özel teçhizat
  {const ci=_cid|0, SKN=[[.78,.58,.44],[.62,.44,.32],[.86,.68,.54],[.48,.33,.23]][((b.id|0)+ci)%4], EYE=[.02,.02,.025], hy=1.72+_bob, LOD=HIGH;
-  box(o,M,[0,1.6+_bob,0],[.05,.045,.05],T2?k2.h:SKN);
+  box(o,M,[0,1.6+_bob,0],[.052,.05,.052],T2?k2.h:SKN); box(o,M,[0,1.585+_bob,.008],[.074,.034,.066],sc2(T2?k2.h:SKN,.8));
   if(LOD){cyl(o,M,[0,hy,0],.093,.105,SKN,1,12); box(o,M,[.014,hy-.02,0],[.082,.09,.072],SKN);} else {box(o,M,[0,hy,0],[.092,.105,.085],SKN); box(o,M,[.01,hy-.02,0],[.085,.09,.092],SKN);} box(o,M,[.088,hy-.075,0],[.02,.035,.06],SKN);
   if(LOD){ box(o,M,[.094,hy+.022,.032],[.004,.008,.014],EYE); box(o,M,[.094,hy+.022,-.032],[.004,.008,.014],EYE); box(o,M,[.095,hy+.04,0],[.004,.006,.06],sc2(SKN,.6)); box(o,M,[.1,hy-.005,0],[.012,.022,.012],sc2(SKN,.92)); box(o,M,[.094,hy-.05,0],[.003,.004,.025],[.3,.15,.12]); box(o,M,[0,hy,.09],[.025,.03,.008],sc2(SKN,.9)); box(o,M,[0,hy,-.09],[.025,.03,.008],sc2(SKN,.9)); }
   if(!T2){ const H=k2.h, H2=sc2(H,.7);
@@ -1639,6 +1639,17 @@ function man(o,b){const _walkPh=TT*8.5+b.id*1.7, _isWalk=b.mv&&b.hp>0, _legL=_is
  for(let _mz=-1;_mz<=1;_mz++) box(o,M,[.17,1.30,_mz*.07],[.025,.09,.05],[.06,.06,.05]); box(o,M,[.16,.82,.11],[.04,.06,.05],[.06,.05,.04]); box(o,M,[.16,.82,-.11],[.04,.06,.05],[.06,.05,.04]); box(o,M,[-.16,1.35,0],[.06,.14,.16],[.12,.10,.08]); box(o,M,[-.16,1.35,.08],[.02,.12,.02],[.03,.03,.03]); box(o,M,[-.16,1.35,-.08],[.02,.12,.02],[.03,.03,.03]); box(o,M,[0,1.48,.24],[.10,.10,.02],[.04,.04,.04]); }
  // V10: Ekstra detay - telsiz anteni, sırt çantası askısı, omuz feneri, dizlik kayışı
  if(HIGH){ box(o,M,[-.16,1.55,0],[.02,.14,.02],[.02,.02,.02]); box(o,M,[-.16,1.68,0],[.015,.015,.015],[.9,.2,.1]); box(o,M,[0,1.32,.21],[.14,.04,.015],[.03,.03,.03]); box(o,M,[0,1.32,-.21],[.14,.04,.015],[.03,.03,.03]); box(o,M,[.14,1.5,.14],[.03,.04,.03],[.15,.15,.12]); box(o,M,[-.14,1.5,-.14],[.03,.04,.03],[.15,.15,.12]); box(o,M,[0,.82,.21],[.1,.03,.015],[.06,.05,.04]); }
+ /* V30: BOYUN/KUVVET + KUVVETLI SILUET (ek detaylar) */
+ { const _sk30=T2?k2.h:[.72,.52,.38];
+  if(HIGH){
+   box(o,M,[-.055,1.575+_bob,.012],[.048,.032,.06],sc2(bc,.92)); box(o,M,[.055,1.575+_bob,.012],[.048,.032,.06],sc2(bc,.92));
+   box(o,M,[-.17+_shoulder*0.4,1.44+_bob,0],[.05,.06,.06],sc2(vs,1.18)); box(o,M,[.17-_shoulder*0.4,1.44+_bob,0],[.05,.06,.06],sc2(vs,1.18));
+   box(o,M,[.165,.79,.045],[.034,.08,.05],[.07,.06,.05]); box(o,M,[.165,.70,.05],[.032,.05,.052],[.05,.05,.055]);
+   box(o,M,[-.165,.79,.02],[.03,.07,.045],[.09,.07,.05]);
+   box(o,M,[0,.13,0],[.1,.028,.105],[.03,.03,.035]);
+  } else if(MID){
+   box(o,M,[.15,.72,.04],[.032,.08,.045],[.07,.06,.05]);
+  } }
  // Eldivenli kollar
  // V22: KOLLAR - yürümede ters sallanma, dirsek bükülme, eldiven + parmak
  const arm=(z,yw,a1,a2,swing)=>{const S=mul(M,mul(tr(0,1.5+_bob,z),mul(rY(yw),rZ(a1+swing)))),E=mul(S,mul(tr(0,-.30,0),rZ(a2+swing*0.4)));box(o,S,[0,-.15,0],[.065,.16,.065],bc);if(HIGH){box(o,S,[0,-.05,0],[.075,.07,.075],vs); box(o,S,[0,-.12,0],[.07,.05,.07],[.06,.06,.06]);} box(o,E,[0,-.14,0],[.06,.15,.06],bc); box(o,E,[0,-.28,0],[.06,.05,.06],bk); if(HIGH){ box(o,E,[0,-.32,0.02],[.05,.03,.07],[.04,.04,.04]); const _gl=[.16,.14,.1]; box(o,E,[0,-.25,0],[.066,.018,.066],sc2(bc,.7)); for(let _f=0;_f<4;_f++) box(o,E,[.045,-.34,-.045+_f*.03],[.018,.03,.012],_gl); box(o,E,[-.04,-.32,-.03],[.014,.028,.014],_gl); box(o,E,[.062,-.3,0],[.004,.03,.05],sc2(_gl,1.4)); }};
@@ -2982,7 +2993,7 @@ addEventListener('load',function(){
  const _lps=localPlayerState;localPlayerState=function(){const o=_lps();o.nc=NC|0;return o};
  const _ur=upsertRemote;upsertRemote=function(p){const r=_ur.apply(this,arguments);try{if(p&&p.id){const b=B.find(x=>x.remote&&x.pid===p.id);if(b){if(b._sx==null){b._sx=b.x;b._sy=b.y;b._sa=b.fa}b.tx=b.x;b.ty=b.y;b.ta=b.fa;b.x=b._sx;b.y=b._sy;b.fa=b._sa;b.character=Number.isFinite(p.character)?Math.max(0,Math.min(31,p.character|0)):0;const n=p.nc|0;b.nc=(n>0&&n<NAMECOLS.length)?n:0}}}catch(e){}return r};
  const _r3=render;render=function(){const r=_r3.apply(this,arguments);try{if(LAN.enabled||NTAG.on){const _nt=performance.now();if(!NTAG._t||_nt-NTAG._t>100){NTAG._t=_nt;drawNameTags()}NTAG.on=LAN.enabled}}catch(e){}return r};
- const _cpf=charPngFor;charPngFor=function(team,idx){return idx>=(window.NEWC0||16)?charSnapURL(team,idx):_cpf(team,idx)};
+ const _cpf=charPngFor;charPngFor=function(team,idx){try{const u=charSnapURL(team,idx);if(u)return u}catch(e){}return _cpf(team,idx)};
  // hesap butonu
  const bx=document.createElement('div');bx.id='acctBox';document.body.appendChild(bx);
  const ab=document.createElement('button');ab.id='acctBtn';const em=accSess(),a=accDB()[em];ab.onclick=accUI;ab.addEventListener('touchend',e=>{e.preventDefault();accUI()},{passive:false});$$('menu').appendChild(ab);updateAcctBtn();srvResume();{const _ss=saveSettings;saveSettings=function(){const r=_ss.apply(this,arguments);if(srvTok()&&!SRV.st){SRV.st=setTimeout(()=>{SRV.st=0;accSave()},6000)}return r}}
