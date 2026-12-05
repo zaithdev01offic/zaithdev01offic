@@ -147,6 +147,9 @@ const CREATOR_CODES = {
   [sha('TR4M-8QZ6-KD19')]: { coin: 50000,  msg: '50000 COIN hesabına eklendi!' },
   [sha('FJ83-HB62-XW47')]: { coin: 1000,   msg: '1000 COIN hesabına eklendi!' },
   [sha('CQ59-YD28-NL76')]: { coin: 500,    msg: '500 COIN hesabına eklendi!' },
+  [sha('DUST200')]:       { coin: 200,    msg: '200 COIN hesabına eklendi!' },
+  [sha('DUST300')]:       { coin: 300,    msg: '300 COIN hesabına eklendi!' },
+  [sha('DUST2000')]:      { coin: 2000,   msg: '2000 COIN hesabına eklendi!' },
   // Karakter kodu: her hesap bir kez kullanabilir (tüm oyun genelinde tek değil).
   [sha('GOLD-PADISAH')]: { coin: 0, char: 'ALTIN IMPARATOR', msg: '👑 ALTIN İMPARATOR karakteri hesabına eklendi!' },
 };
@@ -160,8 +163,8 @@ async function redeemCreatorCode(ws, rid, token, rawCode) {
   if (reward.char) {
     const ck = codeHash + '|' + email;
     if (DB.charClaims[ck]) return reply(ws, rid, { ok: false, msg: 'Bu kodu bu hesapta zaten kullandın.' });
-  } else if (DB.codeClaims[codeHash]) {
-    return reply(ws, rid, { ok: false, msg: 'Bu kod daha önce başka bir hesapta kullanılmış.' });
+  } else if (DB.codeClaims[codeHash + '|' + email] || DB.codeClaims[codeHash + '|' + email + '|v2']) {
+    return reply(ws, rid, { ok: false, msg: 'Bu kodu bu hesapta zaten kullandın. Her kod hesap başına bir kez.' });
   }
   const account = DB.accounts[email];
   let data = {}; try { data = JSON.parse(account.d || '{}') || {}; } catch { data = {}; }
@@ -176,7 +179,7 @@ async function redeemCreatorCode(ws, rid, token, rawCode) {
   data[saveKey] = JSON.stringify(settings);
   account.d = JSON.stringify(data); account.ts = Date.now();
   if (reward.char) { DB.charClaims[codeHash + '|' + email] = { email, at: account.ts }; }
-  else { DB.codeClaims[codeHash] = { email, at: account.ts }; }
+  else { DB.codeClaims[codeHash + '|' + email] = { email, at: account.ts }; }
   saveDB(); writeDB();
   return reply(ws, rid, { ok: true, coin: reward.coin || 0, msg: reward.msg, char: reward.char || null, ts: account.ts });
 }
