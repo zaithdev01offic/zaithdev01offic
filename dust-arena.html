@@ -5982,30 +5982,48 @@ document.addEventListener('click',function(e){
   const goldIndex=desc.findIndex(x=>x.pt.k==='GOLD'&&x.pa.k==='GOLD');
   if(goldIndex>=0)[desc[goldIndex],desc[desc.length-1]]=[desc[desc.length-1],desc[goldIndex]];
 
+  const hsv2rgb=(h,sa,v)=>{const f=n=>{const k=(n+h/60)%6;return v-v*sa*Math.max(0,Math.min(k,4-k,1))};return [f(5),f(3),f(1)]};
+  const hueName=h=>{const B=[[20,'KIZIL'],[45,'TURUNCU'],[70,'HARDAL'],[100,'ZEYT\u0130N'],[140,'ORMAN YE\u015e\u0130L\u0130'],[175,'TURKUAZ'],[210,'G\u00d6K MAV\u0130S\u0130'],[245,'LAC\u0130VERT'],[280,'MENEK\u015eE'],[310,'MOR'],[335,'PEMBE'],[360,'G\u00dcL K\u0131RMIZISI']];for(const b of B)if(h<b[0])return b[1];return 'KIZIL'};
+  const patBy=k=>patterns.find(p=>p.k===k)||patterns[0];
+  const TIER_LOOK={
+   SIRADAN:{sa:[.10,.20],va:[.32,.50],h2:6,dk:.62,pats:['CAMO','WEAVE','DAMASCUS','HEX'],adj:['SOLGUN','ESK\u0130','MAT','PASLI','HAM','TOZLU','DUMANSI','YIPRANMI\u015e']},
+   'END\u00dcSTR\u0130YEL':{sa:[.24,.40],va:[.40,.62],h2:12,dk:.55,pats:['WEAVE','HEX','VORTEX','ICE','CAMO','DAMASCUS'],adj:['FABR\u0130KA','SAHA','CEPHE','KARAKOL','\u00c7EL\u0130K','BLOK','\u0130\u015eHANE','HAT']},
+   'NAD\u0130R':{sa:[.52,.70],va:[.48,.72],h2:22,dk:.5,pats:['HEX','VORTEX','DAMASCUS','ARCTIC','EMBER','PRISM','PULSE','SNOW'],adj:['DER\u0130N','PARLAK','AKI\u015eKAN','KR\u0130STAL','G\u00d6LGE','SE\u00c7K\u0130N','KESK\u0130N','AKINTI']},
+   DESTANSI:{sa:[.74,.90],va:[.58,.86],h2:34,dk:.45,pats:['REDLINE','ROYAL','TOXIC','THUNDER','GALAXY','EMBER','PULSE','DIAMOND','DRAGON'],adj:['EJDER','FIRTINA','ALEV','YILDIRIM','KRAL','KAD\u0130M','Z\u0130RVE','TAYFUN']},
+   EFSANE:{sa:[.92,1],va:[.80,1],h2:48,dk:.4,pats:['GOLD','DRAGON','DIAMOND','GALAXY','THUNDER','PULSE','ROYAL','EMBER'],adj:['\u0130MPARATOR','MUTLAK','KUDRET','TA\u00c7LI','EZ\u0130C\u0130','SON','ALTIN','EFSANEV\u0130']}
+  };
+  const tierLook=(tier,idx)=>{
+   const tl=TIER_LOOK[tier]||TIER_LOOK['NAD\u0130R'];
+   const t1=(idx*.6180339887)%1,t2=(idx*.3819660113)%1,t3=(idx*.7548776662)%1;
+   const hue=(idx*47.508)%360;
+   const sa=tl.sa[0]+(tl.sa[1]-tl.sa[0])*t1;
+   const va=tl.va[0]+(tl.va[1]-tl.va[0])*t2;
+   const pt=patBy(tl.pats[Math.floor(t3*tl.pats.length)%tl.pats.length]);
+   const name=tl.adj[Math.floor(t1*tl.adj.length)%tl.adj.length]+' '+hueName(hue);
+   return {c1:hsv2rgb(hue,sa,va),c2:hsv2rgb((hue+tl.h2)%360,sa*.92,va*tl.dk),pt:pt,name:name};
+  };
   const generated=[];
   for(let i=0;i<340;i++){
-   const d=desc[i];
-   // Sets are premium by default: a small common pool, some rare, mostly epic/legendary.
-   const tier=i<8?'SIRADAN':i<48?'NADİR':i<220?'DESTANSI':'EFSANE';
+   const tier=i<40?'NAD\u0130R':i<220?'DESTANSI':'EFSANE';
    let price;
-   if(tier==='SIRADAN')price=350+(i%6)*25;
-   else if(tier==='NADİR')price=1800+(i%8)*200;
-   else if(tier==='DESTANSI')price=5000+(i%8)*800;
-   else price=15000+(i%8)*1200;
+   if(tier==='NAD\u0130R')price=20000+(i%8)*1000;
+   else if(tier==='DESTANSI')price=35000+(i%8)*2000;
+   else price=60000+(i%8)*5000;
+   const lk=tierLook(tier,1000+i);
    const id='DA400_SET_'+String(i+1).padStart(3,'0');
-   generated.push({id,w:-1,n:d.pt.n+' • '+d.pa.n+' SETİ',p:price,p0:price,c1:d.pa.a.slice(),c2:d.pa.b.slice(),r:tier,cat:d.pt.n,collection:'DA400',set:1,finish:d.pt.f});
+   generated.push({id,w:-1,n:lk.pt.n+' \u2022 '+lk.name+' SET\u0130',p:price,p0:price,c1:lk.c1,c2:lk.c2,r:tier,cat:lk.pt.n,collection:'DA400',set:1,finish:lk.pt.f});
   }
 
   // Bağımsız silah desenleri: her kayıt tek bir silaha uygulanır; set değildir.
   const weaponCount=Math.max(2,Array.isArray(WP)?WP.length:24);
   for(let w=1;w<weaponCount;w++){
    for(let j=0;j<26;j++){
-    const d=desc[(w*17+j*23)%desc.length];
     const tier=j<11?'SIRADAN':j<20?'ENDÜSTRİYEL':j<23?'NADİR':j<25?'DESTANSI':'EFSANE';
     const price=tier==='SIRADAN'?300+(j%5)*50:tier==='ENDÜSTRİYEL'?600+(j%4)*100:tier==='NADİR'?1200+(j%5)*200:tier==='DESTANSI'?4000+(j%4)*1000:15000;
+    const lk=tierLook(tier,(w-1)*26+j);
     const weaponName=(WP[w]&&WP[w].n)||('SİLAH '+w);
     const id='DA400_W'+w+'_P'+String(j+1).padStart(2,'0');
-    generated.push({id,w,n:d.pt.n+' • '+d.pa.n,p:price,p0:price,c1:d.pa.a.slice(),c2:d.pa.b.slice(),r:tier,cat:weaponName,collection:'DA400',set:0,finish:d.pt.f});
+    generated.push({id,w,n:lk.pt.n+' • '+lk.name,p:price,p0:price,c1:lk.c1,c2:lk.c2,r:tier,cat:weaponName,collection:'DA400',set:0,finish:lk.pt.f});
    }
   }
 
@@ -6162,7 +6180,7 @@ document.addEventListener('click',function(e){
    }
    while(picked.length<10&&remaining.length)picked.push(remaining.splice(Math.floor(rng()*remaining.length),1)[0]);
    const setRoll=rng()*100;
-   const setTier=setRoll<2?'SIRADAN':setRoll<12?'NADİR':setRoll<62?'DESTANSI':'EFSANE';
+   const setTier=setRoll<12?'NADİR':setRoll<62?'DESTANSI':'EFSANE';
    let setPool=sets.filter(s=>s.r===setTier);if(!setPool.length)setPool=sets.slice();
    setOffer=pick(setPool)||sets[0]||null;
    offers=picked.slice(0,10);
@@ -6219,7 +6237,7 @@ document.addEventListener('click',function(e){
    </section>
    <section class="da400-market da400-sets-section">
     <header class="da400-head"><div><b>✦ SETLER</b><small>Bir desen ailesi • tüm silahlarına uygulanır</small></div><strong>GÜNLÜK ÖZEL SET</strong></header>
-    <p class="da400-note">Setler büyük koleksiyonlardır ve genellikle pahalı, destansı veya efsane olur. Sıradan bir setin gelmesi çok daha nadirdir.</p>
+    <p class="da400-note">Setler büyük koleksiyonlardır; nadir, destansı veya efsane olur ve en ucuzu 20.000 COIN'dir.</p>
     <div class="da400-set-grid">${setCard||'<p class="da400-note">Bugünün seti hazırlanıyor.</p>'}</div>
    </section>
    <section class="da400-market da400-crates-section">
