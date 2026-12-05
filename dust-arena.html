@@ -5988,10 +5988,10 @@ document.addEventListener('click',function(e){
    // Sets are premium by default: a small common pool, some rare, mostly epic/legendary.
    const tier=i<8?'SIRADAN':i<48?'NADİR':i<220?'DESTANSI':'EFSANE';
    let price;
-   if(tier==='SIRADAN')price=2500+(i%6)*200;
-   else if(tier==='NADİR')price=5500+(i%8)*350;
-   else if(tier==='DESTANSI')price=11000+(i%8)*900;
-   else price=20000+(i%8)*1200;
+   if(tier==='SIRADAN')price=350+(i%6)*25;
+   else if(tier==='NADİR')price=1800+(i%8)*200;
+   else if(tier==='DESTANSI')price=5000+(i%8)*800;
+   else price=15000+(i%8)*1200;
    const id='DA400_SET_'+String(i+1).padStart(3,'0');
    generated.push({id,w:-1,n:d.pt.n+' • '+d.pa.n+' SETİ',p:price,p0:price,c1:d.pa.a.slice(),c2:d.pa.b.slice(),r:tier,cat:d.pt.n,collection:'DA400',set:1,finish:d.pt.f});
   }
@@ -6002,7 +6002,7 @@ document.addEventListener('click',function(e){
    for(let j=0;j<20;j++){
     const d=desc[(w*17+j*23)%desc.length];
     const tier=j<11?'SIRADAN':j<16?'NADİR':j<19?'DESTANSI':'EFSANE';
-    const price=tier==='SIRADAN'?800+(j%5)*150:tier==='NADİR'?2600+(j%5)*350:tier==='DESTANSI'?8500+(j%4)*1500:20000;
+    const price=tier==='SIRADAN'?300+(j%5)*50:tier==='NADİR'?1200+(j%5)*200:tier==='DESTANSI'?4000+(j%4)*1000:15000;
     const weaponName=(WP[w]&&WP[w].n)||('SİLAH '+w);
     const id='DA400_W'+w+'_P'+String(j+1).padStart(2,'0');
     generated.push({id,w,n:d.pt.n+' • '+d.pa.n,p:price,p0:price,c1:d.pa.a.slice(),c2:d.pa.b.slice(),r:tier,cat:weaponName,collection:'DA400',set:0,finish:d.pt.f});
@@ -6046,12 +6046,12 @@ document.addEventListener('click',function(e){
    {key:'BUT',k:'butterfly',label:'KELEBEK BIÇAK'}
   ];
   for(const kind of knifeKinds){
-   generated.push({id:'DA400_'+kind.key+'_BASE',w:0,k:kind.k,n:kind.label+' • KLASİK',p:3000,p0:3000,c1:[.65,.68,.72],c2:[.22,.24,.28],r:'SIRADAN',cat:'BIÇAKLAR',collection:'DA400',finish:'carbon'});
+   generated.push({id:'DA400_'+kind.key+'_BASE',w:0,k:kind.k,n:kind.label+' • KLASİK',p:450,p0:450,c1:[.65,.68,.72],c2:[.22,.24,.28],r:'SIRADAN',cat:'BIÇAKLAR',collection:'DA400',finish:'carbon'});
    knifeLooks.forEach((look,i)=>{
     let price,tier=knifeTiers[i];
-    if(tier==='NADİR')price=4500+(i%7)*150;
-    else if(tier==='DESTANSI')price=5600+(i%8)*250;
-    else price=8000+(i%5)*400;
+    if(tier==='NADİR')price=900+(i%7)*100;
+    else if(tier==='DESTANSI')price=2500+(i%8)*250;
+    else price=6000+(i%5)*400;
     if(i===26)price=10000;
     const id=(kind.key==='KAR'&&i===18)?'DA27_0_KAR_FROSTFANG':'DA400_'+kind.key+'_'+String(i+1).padStart(2,'0');
     generated.push({id,w:0,k:kind.k,n:kind.label+' • '+look[0],p:price,p0:price,c1:look[2].slice(),c2:look[3].slice(),r:tier,cat:'BIÇAKLAR',collection:'DA400',finish:look[1]});
@@ -6118,7 +6118,7 @@ document.addEventListener('click',function(e){
    {id:'DA_CASE_SG552_VIOLET',w:17,n:'SG-552 • AMETİST',p:1800,c1:[.68,.24,1],c2:[.12,.025,.32],finish:'galaxy'}
   ];
   for(const item of caseSkins){
-   const entry={id:item.id,w:item.w,n:item.n,p:item.p,p0:item.p,c1:item.c1.slice(),c2:item.c2.slice(),r:'SIRADAN',cat:'KASA ÖDÜLÜ',collection:'CASE',finish:item.finish};
+   const entry={id:item.id,w:item.w,n:item.n,p:item.p,p0:item.p,c1:item.c1.slice(),c2:item.c2.slice(),r:(item.p<=500?'SIRADAN':item.p<=900?'NADİR':item.p<=1350?'DESTANSI':'EFSANE'),cat:'KASA ÖDÜLÜ',collection:'CASE',finish:item.finish};
    if(!SKIN_CATALOG.some(x=>x.id===entry.id))SKIN_CATALOG.push(entry);
    SKIN_FIN[entry.id]=entry.finish;
   }
