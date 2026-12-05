@@ -6713,7 +6713,7 @@ document.addEventListener('click',function(e){
   gl.enableVertexAttribArray(L.P);gl.vertexAttribPointer(L.P,3,gl.FLOAT,false,36,0);
   gl.enableVertexAttribArray(L.N);gl.vertexAttribPointer(L.N,3,gl.FLOAT,false,36,12);
   gl.enableVertexAttribArray(L.C);gl.vertexAttribPointer(L.C,3,gl.FLOAT,false,36,24);
-  menu3DYaw=(now||performance.now())*.00012;
+  menu3DYaw=menu3DYaw;
   const MV=mul(tr(0,-.02,-2.72),mul(rX(.035),mul(rY(menu3DYaw),tr(-menu3D.center[0],-menu3D.center[1],-menu3D.center[2]))));
   const PR=persp(1.78,w/h,.08,35);
   gl.uniformMatrix4fv(L.MV,false,new Float32Array(MV));gl.uniformMatrix4fv(L.PR,false,new Float32Array(PR));
@@ -6721,6 +6721,16 @@ document.addEventListener('click',function(e){
  }
  function startMenu3D(){if(!menu3DRAF)menu3DRAF=requestAnimationFrame(drawMenu3D)}
  startMenu3D();
+ try{
+  hero.style.setProperty('pointer-events','auto','important');
+  hero.style.setProperty('touch-action','none','important');
+  let hDrag=null;
+  const hx=e=>e.touches&&e.touches.length?e.touches[0].clientX:e.clientX;
+  hero.addEventListener('pointerdown',e=>{hDrag=[e.clientX,menu3DYaw];try{hero.setPointerCapture(e.pointerId)}catch(_){}});
+  hero.addEventListener('pointermove',e=>{if(hDrag)menu3DYaw=hDrag[1]+(hx(e)-hDrag[0])*.011});
+  addEventListener('pointerup',()=>{hDrag=null},{passive:true});
+  addEventListener('pointercancel',()=>{hDrag=null},{passive:true});
+ }catch(e){}
  const daMenu3DWatch=new MutationObserver(()=>{if(menu.classList.contains('on')&&!document.hidden)startMenu3D()});
  daMenu3DWatch.observe(menu,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&menu.classList.contains('on'))startMenu3D()});
