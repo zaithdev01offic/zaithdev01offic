@@ -18,10 +18,11 @@ const rooms = new Map();
 const clients = new Map();
 
 /* ---------------- hesap deposu ---------------- */
-let DB = { accounts: {}, tokens: {}, codeClaims: {} };
+let DB = { accounts: {}, tokens: {}, codeClaims: {}, charClaims: {} };
 try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch {}
 try { if (fs.existsSync(DB_FILE)) DB = Object.assign(DB, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch (e) { console.error('Hesap dosyası okunamadı:', e.message); }
 DB.codeClaims = DB.codeClaims || {};
+DB.charClaims = DB.charClaims || {};
 let saveTimer = null;
 function writeDB() { try { const tmp = DB_FILE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(DB)); fs.renameSync(tmp, DB_FILE); } catch (e) { console.error('Hesap dosyası yazılamadı:', e.message); } }
 function saveDB() { if (saveTimer) return; saveTimer = setTimeout(() => { saveTimer = null; writeDB(); }, 1500); }
@@ -146,6 +147,8 @@ const CREATOR_CODES = {
   [sha('TR4M-8QZ6-KD19')]: { coin: 50000,  msg: '50000 COIN hesabına eklendi!' },
   [sha('FJ83-HB62-XW47')]: { coin: 1000,   msg: '1000 COIN hesabına eklendi!' },
   [sha('CQ59-YD28-NL76')]: { coin: 500,    msg: '500 COIN hesabına eklendi!' },
+  // Karakter kodu: her hesap bir kez kullanabilir (tüm oyun genelinde tek değil).
+  [sha('GOLD-PADISAH')]: { coin: 0, char: 'ALTIN IMPARATOR', msg: '👑 ALTIN İMPARATOR karakteri hesabına eklendi!' },
 };
 async function redeemCreatorCode(ws, rid, token, rawCode) {
   const email = tokenEmail(token);
@@ -154,17 +157,28 @@ async function redeemCreatorCode(ws, rid, token, rawCode) {
   if (!code) return reply(ws, rid, { ok: false, msg: 'Bir kod yaz.' });
   const codeHash = sha(code), reward = CREATOR_CODES[codeHash];
   if (!reward) return reply(ws, rid, { ok: false, msg: 'Geçersiz kod.' });
-  if (DB.codeClaims[codeHash]) return reply(ws, rid, { ok: false, msg: 'Bu kod daha önce başka bir hesapta kullanılmış.' });
+  if (reward.char) {
+    const ck = codeHash + '|' + email;
+    if (DB.charClaims[ck]) return reply(ws, rid, { ok: false, msg: 'Bu kodu bu hesapta zaten kullandın.' });
+  } else if (DB.codeClaims[codeHash]) {
+    return reply(ws, rid, { ok: false, msg: 'Bu kod daha önce başka bir hesapta kullanılmış.' });
+  }
   const account = DB.accounts[email];
   let data = {}; try { data = JSON.parse(account.d || '{}') || {}; } catch { data = {}; }
   const saveKey = 'csc_classic_v2_settings';
   let settings = {}; try { settings = JSON.parse(data[saveKey] || '{}') || {}; } catch { settings = {}; }
-  settings.COINS = Math.max(0, Math.floor(Number(settings.COINS) || 0)) + reward.coin;
+  settings.COINS = Math.max(0, Math.floor(Number(settings.COINS) || 0)) + (reward.coin || 0);
+  if (reward.char) {
+    const gi = 31;
+    settings.OWNED_CHARS_CT = [...new Set([...(Array.isArray(settings.OWNED_CHARS_CT) ? settings.OWNED_CHARS_CT : [0]), gi])];
+    settings.OWNED_CHARS_T = [...new Set([...(Array.isArray(settings.OWNED_CHARS_T) ? settings.OWNED_CHARS_T : [0]), gi])];
+  }
   data[saveKey] = JSON.stringify(settings);
   account.d = JSON.stringify(data); account.ts = Date.now();
-  DB.codeClaims[codeHash] = { email, at: account.ts };
+  if (reward.char) { DB.charClaims[codeHash + '|' + email] = { email, at: account.ts }; }
+  else { DB.codeClaims[codeHash] = { email, at: account.ts }; }
   saveDB(); writeDB();
-  return reply(ws, rid, { ok: true, coin: reward.coin, msg: reward.msg, ts: account.ts });
+  return reply(ws, rid, { ok: true, coin: reward.coin || 0, msg: reward.msg, char: reward.char || null, ts: account.ts });
 }
 
 /* ---------------- http / ws ---------------- */

@@ -1650,6 +1650,20 @@ function man(o,b){const _walkPh=TT*8.5+b.id*1.7, _isWalk=b.mv&&b.hp>0, _legL=_is
   } else if(MID){
    box(o,M,[.15,.72,.04],[.032,.08,.045],[.07,.06,.05]);
   } }
+ /* V31: EK DETAY KATMANI - X sırt koşusu, kemer cep seti, kask üst kayışı, pusula, topuk, sırt matı */
+ { if(HIGH){
+   box(o,M,[0,1.25,-.205],[.014,.13,.02],sc2(vs,.8)); box(o,M,[-.05,1.19,-.205],[.02,.014,.02],[.04,.04,.045]); box(o,M,[.05,1.31,-.205],[.02,.014,.02],[.04,.04,.045]);
+   box(o,M,[-.09,.9,.1],[.035,.05,.04],[.06,.05,.04]); box(o,M,[.09,.9,.1],[.035,.05,.04],[.07,.06,.05]);
+   box(o,M,[-.055,1.51,.2],[.02,.02,.012],[.1,.1,.11]); box(o,M,[-.055,1.51,.209],[.013,.013,.004],[.2,.3,.3]);
+   box(o,M,[0,1.83,0],[.13,.012,.128],sc2(T2?k2.h:[.12,.12,.13],.72));
+   box(o,M,[0,.012,.13],[.1,.028,.02],[.03,.03,.035]);
+   if((_cid|0)%3==1){ box(o,M,[0,1.62,-.26],[.12,.05,.07],[.1,.09,.07]); box(o,M,[0,1.69,-.26],[.1,.03,.06],[.35,.3,.22]); }
+   box(o,M,[0,.86,-.19],[.09,.03,.03],[.05,.05,.06]);
+  } else if(MID){
+   box(o,M,[0,1.25,-.2],[.014,.13,.02],sc2(vs,.8));
+   box(o,M,[-.09,.9,.1],[.035,.05,.04],[.06,.05,.04]);
+   box(o,M,[0,.012,.13],[.1,.028,.02],[.03,.03,.035]);
+  } }
  // Eldivenli kollar
  // V22: KOLLAR - yürümede ters sallanma, dirsek bükülme, eldiven + parmak
  const arm=(z,yw,a1,a2,swing)=>{const S=mul(M,mul(tr(0,1.5+_bob,z),mul(rY(yw),rZ(a1+swing)))),E=mul(S,mul(tr(0,-.30,0),rZ(a2+swing*0.4)));box(o,S,[0,-.15,0],[.065,.16,.065],bc);if(HIGH){box(o,S,[0,-.05,0],[.075,.07,.075],vs); box(o,S,[0,-.12,0],[.07,.05,.07],[.06,.06,.06]);} box(o,E,[0,-.14,0],[.06,.15,.06],bc); box(o,E,[0,-.28,0],[.06,.05,.06],bk); if(HIGH){ box(o,E,[0,-.32,0.02],[.05,.03,.07],[.04,.04,.04]); const _gl=[.16,.14,.1]; box(o,E,[0,-.25,0],[.066,.018,.066],sc2(bc,.7)); for(let _f=0;_f<4;_f++) box(o,E,[.045,-.34,-.045+_f*.03],[.018,.03,.012],_gl); box(o,E,[-.04,-.32,-.03],[.014,.028,.014],_gl); box(o,E,[.062,-.3,0],[.004,.03,.05],sc2(_gl,1.4)); }};
@@ -3477,6 +3491,10 @@ const P3D=(function(){const I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
   return srvReq({action:'code_redeem',token:srvTok(),code},10000).then(r=>{
    if(!r||!r.ok)return{ok:0,msg:(r&&r.msg)||'Kod kullanılamadı.'};
    applyCoinReward(r.coin);
+   try{ if(r.char&&window.GOLD_PREM_IDX!=null){ const gi=window.GOLD_PREM_IDX|0;
+     if(!OWNED_CHARS_CT.includes(gi))OWNED_CHARS_CT.push(gi);
+     if(!OWNED_CHARS_T.includes(gi))OWNED_CHARS_T.push(gi);
+     saveSettings(); if(typeof accSave==='function')accSave(); } }catch(e){}
    return{ok:1,msg:r.msg||'COIN hesabına eklendi!'};
   }).catch(()=>({ok:0,msg:'Sunucuya bağlanılamadı. İnternet bağlantını kontrol et.'}));
  };
@@ -3768,14 +3786,17 @@ function renderShop(){
      if(_list.length>SHOP_N)html+='<div style="grid-column:1/-1;text-align:center;color:#ffd700;font-size:12px;padding:10px">▼ AŞAĞI KAYDIRDIKÇA DAHA FAZLASI YÜKLENİR ('+SHOP_N+'/'+_list.length+')</div>';
    } else if(SHOP_TAB=='char'){
     if($('shopWF')) $('shopWF').style.display='none';
+    if(window.goldWeekInfo){ const _gwi=goldWeekInfo(); if(_gwi) html+='<div style="grid-column:1/-1;background:linear-gradient(135deg,#3a2f10,#171204);border:1px solid #c9a13b;border-radius:12px;padding:10px 14px;margin:2px 0 10px"><b style="color:#ffd36e;font-size:14px">'+'👑 ALTIN KARAKTERLER</b>'+'<div style="font-size:11px;color:#d8c68a;margin-top:3px">Bu hafta '+_gwi.count+' altın karakter mağazada • '+_gwi.days+' gün sonra değişir</div></div>'; }
     const _cb2=$('shopCat'); const _tiers=['STANDART','SAHA','TAKTİKSEL','ÖZEL TIM','ELITE']; if(_cb2){ _cb2.style.display='flex'; _cb2.innerHTML=['TÜMÜ'].concat(_tiers).map(c=>'<button class="k'+((SHOP_CCAT==c)?' a':'')+'" data-ccat="'+c+'" style="padding:6px 10px;font-size:11px">'+c+'</button>').join(''); }
     for(const c of CHAR_CATALOG){ if(SHOP_CCAT!='TÜMÜ'&&charTier(c.p).label!=SHOP_CCAT) continue;
       const owned=(c.team=='CT'?OWNED_CHARS_CT:OWNED_CHARS_T).includes(c.idx);
+      if(c.codeOnly&&!owned) continue;
+      if(c.gold&&!c.codeOnly&&!owned&&!(window.goldWeekOn&&goldWeekOn(c.team,c.idx))) continue;
       const equipped=(c.team=='CT'?KC:KT)==c.idx;
       const ch=(c.team=='CT'?SKC[c.idx]:SKT[c.idx]);
       const col=ch?('rgb('+Math.round(ch.b[0]*255)+','+Math.round(ch.b[1]*255)+','+Math.round(ch.b[2]*255)+')'):'#888';
       const preview = '<div class=preview3d style="height:180px;padding:4px">'+charImgHTML(c, SHOP_VIEW)+'</div>';
-      html+='<div class="skinCard'+(owned?' owned':'')+(equipped?' equipped':'')+'">'+preview+'<b>'+c.n+'</b><span style="font-size:11px;color:#aaa">'+c.team+' KARAKTERİ • '+((c.idx==0)?'BEDAVA':'ÖZEL')+'</span><span style="font-size:12px;color:#ffd700">🪙 '+c.p+' COIN</span>'+(owned?'<button class="k '+(equipped?'a':'')+'" data-char="'+c.team+'-'+c.idx+'">'+(equipped?'✔ SEÇİLDİ':'SEÇ')+'</button>':'<button class="k a" data-char="'+c.team+'-'+c.idx+'">SATIN AL</button>')+'</div>';
+      html+='<div class="skinCard'+(owned?' owned':'')+(equipped?' equipped':'')+'"'+(c.gold?' style="border-color:#c9a13b;box-shadow:0 0 14px #d6a33a55"':'')+'>'+preview+'<b>'+(c.gold?'👑 ':'')+c.n+'</b><span style="font-size:11px;color:#aaa">'+c.team+' KARAKTERİ • '+((c.idx==0)?'BEDAVA':'ÖZEL')+'</span><span style="font-size:12px;color:#ffd700">🪙 '+c.p+' COIN</span>'+(owned?'<button class="k '+(equipped?'a':'')+'" data-char="'+c.team+'-'+c.idx+'">'+(equipped?'✔ SEÇİLDİ':'SEÇ')+'</button>':'<button class="k a" data-char="'+c.team+'-'+c.idx+'">SATIN AL</button>')+'</div>';
     }
   }
   grid.innerHTML=html;
@@ -8593,3 +8614,73 @@ input:not([type=range]):focus,select:focus,textarea:focus{border-color:#c3a16a!i
   }
 }
 </style>
+<script id="dust-arena-gold-chars-v1">
+(function(){
+/* 👑 V31: ALTIN KARAKTERLER - haftalik 10'ar tane donen havuz + kod ile alinan ALTIN IMPARATOR */
+ const GOLD=[1.55,1.1,.28], GOLD2=[1.9,1.4,.4];
+ const CT=[
+  ['ALTIN AKINCI',[.58,.45,.16],[.46,.35,.12],[.3,.24,.1],[.5,.39,.14],450],
+  ['ALTIN MUHAFIZ',[.62,.5,.2],[.5,.4,.15],[.34,.27,.11],[.55,.44,.16],400],
+  ['ALTIN KALKAN',[.55,.42,.14],[.44,.33,.11],[.28,.22,.09],[.48,.37,.13],500],
+  ['ALTIN YAGMUR',[.6,.47,.18],[.48,.37,.13],[.32,.25,.1],[.52,.41,.15],420],
+  ['ALTIN BORA',[.57,.44,.15],[.45,.34,.12],[.3,.23,.1],[.5,.39,.14],480],
+  ['ALTIN KAPLAN',[.64,.5,.2],[.51,.4,.15],[.35,.27,.11],[.56,.44,.16],460],
+  ['ALTIN SAHIN',[.59,.46,.17],[.47,.36,.13],[.31,.24,.1],[.51,.4,.14],410],
+  ['ALTIN TUFAN',[.61,.48,.18],[.49,.38,.14],[.33,.26,.11],[.53,.42,.15],490],
+  ['ALTIN YILDIZ',[.66,.53,.22],[.53,.42,.17],[.36,.29,.12],[.58,.46,.18],1100]
+ ];
+ const T=[
+  ['ALTIN CEKIC',[.6,.42,.13],[.48,.33,.1],[.34,.22,.09],[.52,.36,.12],450],
+  ['ALTIN YILDIRIM',[.64,.46,.15],[.51,.36,.12],[.36,.25,.1],[.55,.39,.13],400],
+  ['ALTIN AKREP',[.57,.4,.12],[.45,.31,.09],[.3,.2,.08],[.5,.34,.11],500],
+  ['ALTIN KURT',[.6,.44,.16],[.48,.35,.12],[.32,.23,.1],[.52,.38,.13],420],
+  ['ALTIN KARTAL',[.63,.47,.18],[.5,.37,.14],[.34,.25,.11],[.54,.4,.14],480],
+  ['ALTIN PARSA',[.58,.43,.14],[.46,.34,.11],[.31,.22,.09],[.5,.37,.12],460],
+  ['ALTIN OCAK',[.61,.45,.17],[.49,.36,.13],[.33,.24,.1],[.53,.39,.13],410],
+  ['ALTIN TURAN',[.59,.44,.15],[.47,.35,.12],[.31,.23,.1],[.51,.38,.12],490],
+  ['ALTIN KAAN',[.66,.5,.2],[.53,.4,.16],[.36,.27,.12],[.58,.44,.17],1100]
+ ];
+ const c0=SKC.length;
+ for(const x of CT){ SKC.push({n:x[0],b:x[1],l:x[2],v:x[3],h:x[4],g:GOLD,gold:1}); CHAR_CATALOG.push({team:'CT',idx:SKC.length-1,n:x[0],p:x[5],gold:1}); }
+ for(const x of T){ SKT.push({n:x[0],b:x[1],l:x[2],v:x[3],h:x[4],r:x[4],g:GOLD,gold:1}); CHAR_CATALOG.push({team:'T',idx:SKT.length-1,n:x[0],p:x[5],gold:1}); }
+ SKC.push({n:'ALTIN IMPARATOR',b:[.78,.62,.24],l:[.66,.5,.18],v:[.5,.38,.13],h:[.72,.57,.22],g:GOLD2,gold:2,prem:1});
+ SKT.push({n:'ALTIN IMPARATOR',b:[.78,.62,.24],l:[.66,.5,.18],v:[.5,.38,.13],h:[.72,.57,.22],r:[.7,.55,.2],g:GOLD2,gold:2,prem:1});
+ window.GOLD_PREM_IDX=SKC.length-1;
+ window.goldWeekOn=function(team,idx){
+  try{ const pos=idx-c0; if(!(pos>=0&&pos<9)) return false;
+   const WK=Math.floor(Date.now()/604800000);
+   return ((pos+WK*5)%9)<5;
+  }catch(e){return false}
+ };
+ window.goldWeekInfo=function(){
+  try{ const WK=Math.floor(Date.now()/604800000);
+   const days=Math.max(1,7-Math.floor((Date.now()/864e5)%7));
+   let n=0; for(let i=0;i<9;i++) if(((i+WK*5)%9)<5) n++;
+   return {count:n*2,days:days};
+  }catch(e){return null}
+ };
+ const _fl=FLAIR;
+ FLAIR=function(o,M,k,ci,T2,bob,HIGH,MID){
+  _fl.apply(this,arguments);
+  try{ if(!k||!k.gold) return;
+   const G=k.g||GOLD, hy=1.72+(bob||0), lv=k.gold|0;
+   box(o,M,[0,hy+.115,0],[.106,.014,.098],G);
+   box(o,M,[-.176,1.42,0],[.018,.05,.17],G); box(o,M,[.176,1.42,0],[.018,.05,.17],G);
+   box(o,M,[0,.98,0],[.15,.016,.212],G);
+   box(o,M,[0,.94,.02],[.05,.042,.055],G);
+   if(HIGH){
+    box(o,M,[-.17,1.15,0],[.032,.06,.17],G); box(o,M,[.17,1.15,0],[.032,.06,.17],G);
+    box(o,M,[.1,hy+.02,0],[.012,.02,.09],G);
+    box(o,M,[0,hy+.15,0],[.02,.026,.09],G);
+   }
+   if(lv>=2){
+    box(o,M,[0,1.33,.215],[.05,.06,.012],GOLD2);
+    box(o,M,[-.192,1.47,0],[.02,.03,.06],GOLD2); box(o,M,[.192,1.47,0],[.02,.03,.06],GOLD2);
+    box(o,M,[.098,hy+.022,.032],[.008,.01,.016],GOLD2); box(o,M,[.098,hy+.022,-.032],[.008,.01,.016],GOLD2);
+    box(o,M,[0,1.06,-.21],[.04,.09,.028],[1.2,.85,.2]);
+    box(o,M,[0,hy+.2,0],[.016,.034,.014],GOLD2);
+   }
+  }catch(e){}
+ };
+})();
+</script>
