@@ -8105,6 +8105,7 @@ input:not([type=range]):focus,select:focus,textarea:focus{border-color:#c3a16a!i
  style.id='daPubgLayoutCss';
  style.textContent=[
   '#menu{align-items:flex-start!important;justify-content:flex-start!important;gap:0!important;overflow:hidden!important}',
+  '#menu .m,#menu button,#menu #daLevelCard{animation:none!important;transition:none!important;filter:none!important}',
   '#daMenuShortcuts{position:absolute!important;z-index:7!important;display:flex!important;gap:6px!important;margin:0!important}',
   '#daMenuShortcuts .m{flex:1 1 0!important;min-width:0!important;text-align:center!important}',
   '#daLobbyBar{position:absolute!important;left:50%!important;transform:translateX(-50%)!important;margin:0!important;width:min(460px,78vw)!important;z-index:8!important}',
@@ -8117,7 +8118,7 @@ input:not([type=range]):focus,select:focus,textarea:focus{border-color:#c3a16a!i
 
  function px(v){return Math.round(v)+'px'}
  function sig(el,vals){let s='';for(const kv of vals)s+=kv[0]+'='+kv[1]+';';if(el.__daSig===s)return false;el.__daSig=s;return true}
- function put(el,vals){if(!el)return;if(!sig(el,vals))return;for(const kv of vals)S(el,kv[0],kv[1])}
+ function put(el,vals){if(!el)return;const all=[['grid-area','auto'],['float','none']].concat(vals);if(!sig(el,all))return;for(const kv of all)S(el,kv[0],kv[1])}
 
  function rowOf(menu,ids){
   for(const id of ids){
@@ -8171,7 +8172,7 @@ input:not([type=range]):focus,select:focus,textarea:focus{border-color:#c3a16a!i
   if(portrait){hw=Math.min(w*.58,330*u);hh=Math.min(h*.72,500*u)}
   else{hw=Math.min(w*.24,200*u+60,380);hh=Math.min(h*.84,620)}
   hw=Math.max(110,Math.min(hw,w*.46));hh=Math.max(200,Math.min(hh,h*.86));
-  put(hero,[['position','absolute'],['left','50%'],['right','auto'],['top','auto'],['bottom','0'],['transform','translateX(-50%)'],['width',px(hw)],['height',px(hh)],['max-width','none'],['max-height','none'],['z-index','1'],['pointer-events','none'],['margin','0']]);
+  put(hero,[['position','absolute'],['left','50%'],['right','auto'],['top','auto'],['bottom','0'],['transform','translateX(-50%)'],['width',px(hw)],['height',px(hh)],['max-width','none'],['max-height','none'],['z-index','1'],['pointer-events','auto'],['touch-action','none'],['margin','0']]);
   put(document.getElementById('daMenuHeroName'),[['position','absolute'],['left','50%'],['right','auto'],['top','calc(env(safe-area-inset-top) + '+px(edge+4)+')'],['bottom','auto'],['transform','translateX(-50%)'],['width','auto'],['max-width','46vw'],['font-size',px(Math.max(12,14*u))],['z-index','4'],['text-align','center']]);
 
   const frw=document.getElementById('daMenuHeroFrW');
@@ -8183,16 +8184,16 @@ input:not([type=range]):focus,select:focus,textarea:focus{border-color:#c3a16a!i
 
   const acct=document.getElementById('acctBtn');
   put(acct,[['position','fixed'],['top','calc(env(safe-area-inset-top) + 6px)'],['right',safeR],['left','auto'],['bottom','auto'],['z-index','9'],['font-size',px(smallFs)],['padding','7px 12px']]);
-  put(document.getElementById('daMenuCoin'),[['position','fixed'],['right',safeR],['left','auto'],['top','calc(env(safe-area-inset-top) + '+px(6+40*u)+')'],['font-size',px(smallFs)],['z-index','6'],['pointer-events','none'],['text-align','right']]);
+  put(document.getElementById('daMenuCoin'),[['position','fixed'],['right',safeR],['left','auto'],['top','calc(env(safe-area-inset-top) + '+px(6+40*u)+')'],['width','auto'],['white-space','nowrap'],['font-size',px(smallFs)],['z-index','6'],['pointer-events','none'],['text-align','right']]);
   put(document.getElementById('abtBtn'),[['position','fixed'],['top','calc(env(safe-area-inset-top) + '+px(6+40*u+30*u)+')'],['right',safeR],['left','auto'],['bottom','auto'],['z-index','9'],['font-size',px(Math.max(9,10.5*u))],['padding','5px 10px']]);
 
   const goH=Math.max(52,64*u);
   const goW=portrait?Math.min(w*.4,240*u):Math.min(w*.46,270*u);
   put(document.getElementById('go'),[['position','absolute'],['left',safeL],['right','auto'],['bottom',safeB],['top','auto'],['width',px(goW)],['font-size',px(Math.max(16,21*u))],['padding',px(Math.max(10,13*u))+' '+px(Math.max(12,18*u))],['background','linear-gradient(180deg,#ff9d33,#e0781c)'],['border','2px solid #ffd27a'],['color','#fff'],['text-align','center'],['z-index','7'],['box-sizing','border-box']]);
   const halfW=Math.min(w*.22,128*u);
-  const rowTop='calc(env(safe-area-inset-bottom) + '+px(edge+goH+10)+')';
-  put(document.getElementById('lan'),[['position','absolute'],['left',safeL],['right','auto'],['bottom','auto'],['top',rowTop],['width',px(halfW)],['font-size',px(smallFs)],['padding','9px 6px'],['box-sizing','border-box'],['z-index','7'],['text-align','center']]);
-  put(document.getElementById('online'),[['position','absolute'],['left','calc(env(safe-area-inset-left) + '+px(edge+halfW+8)+')'],['right','auto'],['bottom','auto'],['top',rowTop],['width',px(halfW)],['font-size',px(smallFs)],['padding','9px 6px'],['box-sizing','border-box'],['z-index','7'],['text-align','center']]);
+  const rowBot='calc(env(safe-area-inset-bottom) + '+px(edge+goH+10)+')';
+  put(document.getElementById('lan'),[['position','absolute'],['left',safeL],['right','auto'],['top','auto'],['bottom',rowBot],['width',px(halfW)],['font-size',px(smallFs)],['padding','9px 6px'],['box-sizing','border-box'],['z-index','7'],['text-align','center']]);
+  put(document.getElementById('online'),[['position','absolute'],['left','calc(env(safe-area-inset-left) + '+px(edge+halfW+8)+')'],['right','auto'],['top','auto'],['bottom',rowBot],['width',px(halfW)],['font-size',px(smallFs)],['padding','9px 6px'],['box-sizing','border-box'],['z-index','7'],['text-align','center']]);
   put(document.getElementById('lg'),[['left',safeL],['right','auto'],['bottom','calc(env(safe-area-inset-bottom) + '+px(edge+goH+64*u)+')'],['top','auto']]);
 
   const sc=rowOf(menu,['daMenuShortcuts','openShop','openInv']);
@@ -8202,9 +8203,9 @@ input:not([type=range]):focus,select:focus,textarea:focus{border-color:#c3a16a!i
   put(sc,[['right',safeR],['left','auto'],['bottom',safeB],['top','auto'],['width',px(scW)],['z-index','7'],['position','absolute'],['display','flex']]);
   if(sc)Array.from(sc.children).forEach(k=>put(k,[['width','auto'],['flex','1 1 0'],['font-size',px(smallFs)],['padding',px(Math.max(8,10*u))+' 6px'],['box-sizing','border-box'],['text-align','center']]));
   const w2=Math.min(w*.3,190*u);
-  const row2Top='calc(env(safe-area-inset-bottom) + '+px(edge+rowH+10)+')';
-  put(document.getElementById('daTradeOpen'),[['position','absolute'],['right','calc(env(safe-area-inset-right) + '+px(edge+w2+8)+')'],['left','auto'],['bottom','auto'],['top',row2Top],['width',px(w2)],['font-size',px(smallFs)],['padding',px(Math.max(8,10*u))+' 6px'],['box-sizing','border-box'],['z-index','7'],['text-align','center']]);
-  put(document.getElementById('daMenuCharBtn'),[['position','absolute'],['right',safeR],['left','auto'],['bottom','auto'],['top',row2Top],['width',px(w2)],['font-size',px(smallFs)],['padding',px(Math.max(8,10*u))+' 6px'],['box-sizing','border-box'],['z-index','7'],['text-align','center']]);
+  const row2Bot='calc(env(safe-area-inset-bottom) + '+px(edge+rowH+10)+')';
+  put(document.getElementById('daTradeOpen'),[['position','absolute'],['right','calc(env(safe-area-inset-right) + '+px(edge+w2+8)+')'],['left','auto'],['bottom',row2Bot],['top','auto'],['width',px(w2)],['font-size',px(smallFs)],['padding',px(Math.max(8,10*u))+' 6px'],['box-sizing','border-box'],['z-index','7'],['text-align','center']]);
+  put(document.getElementById('daMenuCharBtn'),[['position','absolute'],['right',safeR],['left','auto'],['bottom',row2Bot],['top','auto'],['width',px(w2)],['font-size',px(smallFs)],['padding',px(Math.max(8,10*u))+' 6px'],['box-sizing','border-box'],['z-index','7'],['text-align','center']]);
 
   put(document.getElementById('daLobbyBar'),[['bottom','calc(env(safe-area-inset-bottom) + '+px(edge+goH+64*u)+')'],['top','auto']]);
   put(document.getElementById('mt'),[['position','absolute'],['left','50%'],['transform','translateX(-50%)'],['top','calc(env(safe-area-inset-top) + '+px(edge+40)+')'],['z-index','4'],['pointer-events','none']]);
